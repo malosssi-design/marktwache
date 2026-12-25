@@ -27,7 +27,8 @@ jobs:
           RADAR_TEST: ${{ github.event_name == 'workflow_dispatch' && '1' || '0' }}
         run: |
           python3 radar.py data/meldungen.json
-          python3 signale.py data/signale.json || echo 'Signale übersprungen'
+          python3 markt.py data || echo 'Markt übersprungen'
+          rm -f data/signale.json
       - name: Speichern
         run: |
           cd data
