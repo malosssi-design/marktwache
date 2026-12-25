@@ -8,7 +8,7 @@ COINS = ["BTC", "ETH", "SOL", "AVAX", "LINK", "DOGE", "SUI", "XRP"]
 TEST, LIB, DAY, K, H = 180, 80, 288, 40, 6
 def prep(a):
     lr = np.log(a[:, 4]); r = lr - lag(lr, 1); sd = np.maximum(np.sqrt(ma(r ** 2, DAY)), 1e-6)
-    X = np.stack([lag(r / sd, i) for i in range(6)], 1); y = np.full(len(lr), np.nan); y[:-H] = lr[H:] - lr[:-H]
+    X = np.stack([r / sd] + [lag(r / sd, i) for i in range(1, 6)], 1); y = np.full(len(lr), np.nan); y[:-H] = lr[H:] - lr[:-H]
     return a[:, 0], np.clip(X, -6, 6), y
 with ThreadPoolExecutor(3) as ex:
     raw = list(ex.map(lambda c: prep(binance(c + "USDT", "5m", 300000, (TEST + LIB + 3) * DAY)), COINS))
