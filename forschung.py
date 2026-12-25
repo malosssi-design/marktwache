@@ -110,4 +110,5 @@ def main():
             D[s] = dict(t=t, y=y, sd=sd, score=sc, P=P, X={"preis": F, "kerzen": K, "quellen": q}, dt=ms)
         out[lab] = study(D, H, .002, 8, 864e5, iv)
     json.dump(out, open(sys.argv[1], "w", encoding="utf-8"), ensure_ascii=False)
-main()
+if __name__ == "__main__":
+    main()
