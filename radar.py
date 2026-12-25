@@ -7,12 +7,10 @@ from email.utils import parsedate_to_datetime
 from zoneinfo import ZoneInfo
 
 FEEDS = json.loads(os.environ.get("RADAR_FEEDS", "null")) or [
-    # Mehrere Adressen je Quelle: die erste lesbare zählt
-    ["GlobeNewswire Übernahmen", "https://www.globenewswire.com/RssFeed/subjectcode/27-Mergers%20And%20Acquisitions/feedTitle/GlobeNewswire%20-%20Mergers%20And%20Acquisitions",
-     "https://www.globenewswire.com/en/AtomFeed/subjectcode/27-Mergers%20And%20Acquisitions/feedTitle/GlobeNewswire%20-%20Mergers%20And%20Acquisitions"],
+    # Mehrere Adressen je Quelle möglich: die erste lesbare zählt. GlobeNewswire lehnt automatische Abrufe ab (HTTP 403).
     ["PR Newswire", "https://www.prnewswire.com/rss/news-releases-list.rss"],
     ["Cointelegraph", "https://cointelegraph.com/rss"],
-    ["CoinDesk", "https://www.coindesk.com/arc/outboundfeeds/rss/?outputType=xml", "https://www.coindesk.com/arc/outboundfeeds/rss"],
+    ["CoinDesk", "https://www.coindesk.com/arc/outboundfeeds/rss/?outputType=xml"],
     ["CNBC", "https://www.cnbc.com/id/10001147/device/rss/rss.html"],
 ]
 YAHOO = os.environ.get("RADAR_YAHOO", "https://query1.finance.yahoo.com")
