@@ -3,6 +3,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="dark"><title>Marktwache</title>
 <link rel="manifest" href="manifest.json"><meta name="theme-color" content="#1a0f1f"><style>
+#sig{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:10px;margin-top:12px}#sig>div{background:var(--pan);border-radius:14px;padding:12px 14px}
+#sig .g{position:relative;margin:8px 0}#sig svg{width:100%;height:92px;display:block}#sig .g b{position:absolute;left:0;top:0;background:var(--bg);border-radius:8px;padding:3px 10px;font-size:17px}
+#sig p{font-size:15px;margin:4px 0}#sigf button{border-radius:99px;font-size:15px}#sigf .on{background:var(--acc);color:#35101a}
 #news a{color:var(--ink)}#stats .row{padding:4px 0}
 :root{color-scheme:dark;--bg:#1a0f1f;--pan:#261830;--line:#443150;--ink:#fff;--mut:#c3b2ce;--up:#7fe0b8;--down:#ff8fa3;--acc:#ffd9e0}
 *{box-sizing:border-box;min-width:0}
@@ -31,15 +34,18 @@ svg.c{width:100%;height:190px;display:block;margin-top:10px}
 #bar{position:fixed;inset:auto 0 0 0;background:var(--bg);border-top:1px solid var(--line);padding:12px 16px calc(12px + env(safe-area-inset-bottom))}
 #go{display:block;width:100%;max-width:1068px;margin:auto;min-height:56px;font-size:18px;font-weight:600;background:var(--up);color:#10261d;border:0}#go.on{background:var(--down);color:#35101a}
 </style></head><body>
-<header><h1>Marktwache <span class="mut">Spielgeld</span></h1><span id="state">Aus</span></header>
+<header><h1>Marktwache</h1><span id="state">Aus</span></header>
 <main>
 <div id="msg" role="alert"></div>
+<h2>Märkte im Überblick</h2><p id="sigsum" class="mut">Lädt …</p><div class="b" id="sigf"></div><div id="sig"></div>
+<h2>Meldungen</h2><p class="mut" id="newsinfo">Erscheinen hier, sobald der Radar eingerichtet ist.</p><div id="stats"></div><div id="news"></div>
+<h2>Spielgeld-Konto</h2><p class="mut">Hier handelt die App zur Probe mit erfundenem Geld, solange sie offen und gestartet ist.</p>
 <div id="eq">–</div>
 <div class="vs"><span id="pl"></span><span id="bench"></span><span id="mood" class="mut"></span></div>
 <svg class="c" id="chart" role="img" aria-label="Verlauf des Spielgeld-Kontos"></svg>
-<p class="mut" id="tick">Noch keine Prüfung. Tippe unten auf Start.</p>
+<p class="mut" id="tick">Noch keine Prüfung. Tippe unten auf „Spielgeld-Handel starten“.</p>
 
-<h2>Meldungen</h2><p class="mut" id="newsinfo">Erscheinen hier, sobald der Radar eingerichtet ist.</p><div id="stats"></div><div id="news"></div>
+
 <h2>Agenten</h2><div class="ag" id="agents"></div>
 <h2>Offene Positionen</h2><div id="pos"></div>
 <h2>Beobachtete Märkte</h2><div class="coins" id="coins"></div>
@@ -69,7 +75,7 @@ svg.c{width:100%;height:190px;display:block;margin-top:10px}
 <p class="mut" id="hint">Startkapital gilt erst nach dem Zurücksetzen. Bei Krypto ist der Hebel immer höchstens 2-fach, wie bei CFDs für Privatkunden in der EU.</p>
 <p class="mut">Nur Simulation: Die App hat keinen Zugang zu einem Börsenkonto und kann kein echtes Geld bewegen. Kurse: Binance. Stimmung: alternative.me. Keine Anlageberatung.</p>
 </main>
-<div id="bar"><button id="go">Start</button></div>
+<div id="bar"><button id="go">Spielgeld-Handel starten</button></div>
 <script>
 {
 const $=i=>document.getElementById(i), KEY='marktwache2';
@@ -128,7 +134,6 @@ const sigAt=(k,I,i,rule)=>{const c=k[i].c;
   for(let j=i-20;j<i;j++){const x=k[j];m+=x.c/20;q+=x.c*x.c/20;if(x.h>hi)hi=x.h;if(x.l<lo)lo=x.l;v+=x.v/20}
   if(rule==='rev'){const sd=Math.sqrt(Math.max(0,q-m*m));return c<m-2.5*sd?1:c>m+2.5*sd?-1:0}
   return k[i].v>v*1.2?(I.e20[i]>I.e50[i]&&c>hi?1:I.e20[i]<I.e50[i]&&c<lo?-1:0):0};
-const note=(I,i)=>I.e20[i]>I.e50[i]?'Trend aufwärts':'Trend abwärts';
 const levOf=(c,set)=>Math.min(+set.lev,M[c].cap);
 // free: noch nicht gebundenes Kapital. Größe folgt dem Risiko, der Hebel ist nur die Obergrenze
 const size=(eq,free,c,entry,dist,set)=>{const L=levOf(c,set),unit=dist+entry*(2*set.fee/100+SLIP);
@@ -161,7 +166,7 @@ async function tick(){
   try{
     step('scout','prüft die Märkte');
     const all=await each(c=>klines(c,iv,500));if(id!==run)return;
-    mk={};for(const c in all){const k=all[c],I=ind(k),i=k.length-2;if(i<60)continue;mk[c]={k,last:k[k.length-1].c,s:sigAt(k,I,i,set.rule),atr:I.atr[i],note:note(I,i)}}
+    mk={};for(const c in all){const k=all[c],I=ind(k),i=k.length-2;if(i<60)continue;mk[c]={k,last:k[k.length-1].c,s:sigAt(k,I,i,set.rule),atr:I.atr[i],note:'kein Signal'}}
     if(!S.bench)S.bench={px:last('BTC'),t:Date.now()};
     msg('');
     step('trader',S.pos.length?'prüft offene Positionen':'nichts offen');
@@ -237,7 +242,7 @@ $('lab').onclick=async()=>{const B=$('lab'),o=$('labout');B.disabled=true;o.text
       const tr=sim(p,set,200,cut),te=sim(p,set,cut,N);res.push({set,tr,te,s:tr.n<15?-9:tr.r-tr.dd/2});
       B.textContent='Rechnet '+res.length+' von 24 …';await pause()}
     res.sort((x,y)=>y.s-x.s);const w=res[0],e=w.te,good=res.filter(x=>x.te.r>0).length,c=e.curve,ok=e.r>0&&e.r>e.hold;
-    o.innerHTML=`<p style="font-size:22px">Prüfung: <b class="${cls(e.r)}">${pct(e.r)}</b> mit den Regeln, <b class="${cls(e.hold)}">${pct(e.hold)}</b> mit Bitcoin halten</p>
+    o.innerHTML=`<p style="font-size:22px">Prüfung: <b class="${cls(e.r)}">${pct(e.r)}</b> mit den Regeln</p><p class="mut">Messlatte: Wer im selben Zeitraum nur Bitcoin gekauft und nichts getan hätte, läge bei ${pct(e.hold)}.</p>
     <p>${when(c[0].t)} bis ${when(c[c.length-1].t)}: ${e.n} Trades, ${e.win} mit Gewinn. Tiefster Rückgang ${nf(e.dd*100)} %. Handelskosten ${usd(e.cost)}.${e.stopAll?' Die Notbremse hat ausgelöst.':''}</p>
     <svg class="c" id="labc" role="img" aria-label="Verlauf in der Prüfung"></svg>
     <p>Ausgesucht: <b>${RULE[w.set.rule]}</b>, ${w.set.int==='1h'?'1 Stunde':'15 Minuten'}, Stop ${nf(w.set.sl,1)}, Ziel ${nf(w.set.rr,1)}. Beim Aussuchen brachte die Variante ${pct(w.tr.r)}.</p>
@@ -254,13 +259,13 @@ function line(el,h,start){const W=el.clientWidth||600;if(h.length<2){el.innerHTM
   const b0=h[0].b,A=h.map(p=>p.e),B=h.map(p=>start*p.b/b0),hi=Math.max(...A,...B),lo=Math.min(...A,...B),t0=h[0].t,t1=h[h.length-1].t;
   const y=v=>158-(v-lo)/((hi-lo)||1)*130,path=a=>a.map((v,i)=>(i?'L':'M')+((h[i].t-t0)/((t1-t0)||1)*W).toFixed(1)+' '+y(v).toFixed(1)).join('');
   el.innerHTML=`<path d="${path(B)}" fill="none" stroke="#8f7aa8" stroke-width="2"/><path d="${path(A)}" fill="none" stroke="#fff" stroke-width="2.5"/>
-  <text x="0" y="16" fill="#c3b2ce" font-size="13">${usd(hi)}</text><text x="0" y="182" font-size="13" fill="#fff">Weiß: Marktwache <tspan fill="#c3b2ce">  Lila: Bitcoin halten</tspan></text>`}
+  <text x="0" y="16" fill="#c3b2ce" font-size="13">${usd(hi)}</text><text x="0" y="182" font-size="13" fill="#fff">Weiß: Marktwache <tspan fill="#c3b2ce">  Lila: nur Bitcoin gekauft</tspan></text>`}
 const agents=()=>{$('agents').innerHTML=AG.map(([k,n])=>`<div class="${ag.now===k?'now':''}"><b>${n}</b><span>${esc(ag[k]||(on?'wartet':'aus'))}</span></div>`).join('')};
 function draw(){
   const e=equity(),g=e/S.base-1;$('eq').textContent=usd(e);
   $('pl').innerHTML=`<b class="${cls(g)}">${pct(g)}</b> seit Start`;
-  const b=S.bench&&last('BTC')?last('BTC')/S.bench.px-1:null;$('bench').innerHTML=b==null?'':`Bitcoin halten <b class="${cls(b)}">${pct(b)}</b>`;
-  $('state').textContent=on?'Läuft':'Aus';$('state').className=on?'on':'';$('go').textContent=on?'Stopp':'Start';$('go').className=on?'on':'';
+  const b=S.bench&&last('BTC')?last('BTC')/S.bench.px-1:null;$('bench').innerHTML=b==null?'':`<span class="mut">Zum Vergleich, nur Bitcoin gekauft: ${pct(b)}</span>`;
+  $('state').textContent=on?'Spielgeld läuft':'Spielgeld aus';$('state').className=on?'on':'';$('go').textContent=on?'Spielgeld-Handel stoppen':'Spielgeld-Handel starten';$('go').className=on?'on':'';
   line($('chart'),S.hist,S.base);agents();
   $('pos').innerHTML=S.pos.map((p,i)=>{const l=live(p),g=gain(p,l,Date.now(),S.set.fee);return`<div class="it"><div class="row"><b>${esc(nm(p.c))} ${side(p.d)}</b><b class="${cls(g)}">${sgn(g)}</b></div><p class="mut">Einstieg ${price(p.entry)}, jetzt ${price(l)}. Stop ${price(p.stop)}, Ziel ${price(p.target)}. Volumen ${usd(p.qty*p.entry)}, Hebel bis ${p.lev}-fach.</p><button data-x="${i}">Jetzt schließen</button></div>`}).join('')||'<p class="mut">Keine. Neue Trades gibt es nur direkt nach dem Ende einer Kerze, also alle 15 Minuten oder jede Stunde, und nur bei einem Signal.</p>';
   $('coins').innerHTML=MK.filter(m=>mk[m.c]||!dead[m.c]).map(({c,n})=>{const m=mk[c];if(!m)return`<div><b>${n}</b><p class="mut">noch keine Daten</p></div>`;
@@ -271,7 +276,7 @@ function draw(){
   $('log').innerHTML=S.log.slice(0,20).map(l=>`<div>${when(l.t)} ${esc(l.m)}</div>`).join('')||'Leer';
   if(!stored)$('hint').textContent='Dieser Browser speichert den Stand nicht dauerhaft. Nutze „Sicherung speichern“, bevor du schließt.';
 }
-$('pos').onclick=e=>{const i=e.target.dataset?.x;if(i==null)return;const p=S.pos[i];if(!p)return;if(!on||!last(p.c)){msg('Zum Schließen erst auf Start tippen, damit ein aktueller Kurs da ist.');return}if(busy){msg('Prüfung läuft gerade, bitte gleich noch einmal tippen.');return}msg('');close(p,last(p.c)*(1-p.d*SLIP),'von Hand',Date.now());persist();draw()};
+$('pos').onclick=e=>{const i=e.target.dataset?.x;if(i==null)return;const p=S.pos[i];if(!p)return;if(!on||!last(p.c)){msg('Zum Schließen erst den Spielgeld-Handel starten, damit ein aktueller Kurs da ist.');return}if(busy){msg('Prüfung läuft gerade, bitte gleich noch einmal tippen.');return}msg('');close(p,last(p.c)*(1-p.d*SLIP),'von Hand',Date.now());persist();draw()};
 const fill=()=>{for(const k in DEF)$('s-'+k).value=S.set[k]};
 for(const k in DEF)$('s-'+k).onchange=e=>{const el=e.target;if(el.tagName==='SELECT'){S.set[k]=el.value;S.seen={}}else{const v=+el.value;if(!el.checkValidity()||!el.value){el.value=S.set[k];return}S.set[k]=v}persist()};
 $('save').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.download='Marktwache-Sicherung.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
@@ -280,8 +285,8 @@ $('load').onclick=()=>$('file').click();
 $('file').onchange=async e=>{try{const x=JSON.parse(await e.target.files[0].text());if(x.v!==2||!Array.isArray(x.pos)||!Array.isArray(x.trades)||!isFinite(x.bal))throw 0;off();S=x;persist();fill();draw();msg('')}catch(_){msg('Diese Datei ist keine gültige Sicherung dieser Version.')}e.target.value=''};
 let sure=0;$('reset').onclick=()=>{if(Date.now()-sure>4000){sure=Date.now();$('reset').textContent='Wirklich? Nochmal tippen';setTimeout(()=>$('reset').textContent='Alles zurücksetzen',4000);return}sure=0;off();S=fresh(S.set);mk={};persist();draw();$('reset').textContent='Alles zurücksetzen'};
 // ---- Meldungen vom Radar (läuft getrennt, auch wenn die App zu ist)
-const newsUrl=()=>{const h=location.hostname;if(!h.endsWith('.github.io'))return'';return'https://raw.githubusercontent.com/'+h.split('.')[0]+'/'+location.pathname.split('/')[1]+'/daten/meldungen.json'};
-async function news(){const u=newsUrl();if(!u||document.hidden)return;
+const dataUrl=f=>{const h=location.hostname;if(!h.endsWith('.github.io'))return'';return'https://raw.githubusercontent.com/'+h.split('.')[0]+'/'+location.pathname.split('/')[1]+'/daten/'+f};
+async function news(){const u=dataUrl('meldungen.json');if(!u||document.hidden)return;
   try{const d=await get(u,{t:Math.floor(Date.now()/6e4)}),all=d.meldungen||[],L=all.filter(m=>m.sym);
     const bad=Object.entries(d.status||{}).filter(([,v])=>!/gelesen/.test(v)).map(([k,v])=>k+' '+v);
     $('newsinfo').textContent='Stand '+when(d.stand*1000)+'. '+(Date.now()/1000-d.stand>7200?'Der Radar ist seit über 2 Stunden nicht gelaufen. ':'')+(bad.length?'Probleme: '+bad.join(', ')+'.':'Alle Quellen lesbar.');
@@ -289,6 +294,21 @@ async function news(){const u=newsUrl();if(!u||document.hidden)return;
     $('stats').innerHTML=Object.keys(g).length?'<p><b>Was ein Kauf nach der Meldung gebracht hätte</b></p><p class="mut">Nach 1 Tag, verglichen mit dem Gesamtmarkt, ohne Kosten. Unter 30 Fällen ist das Zufall.</p>'+Object.entries(g).sort((x,y)=>y[1].length-x[1].length).map(([n,a])=>{const v=a.reduce((s,x)=>s+x)/a.length;return`<div class="row"><span>${esc(n)} <span class="mut">${a.length===1?"1 Fall":a.length+" Fälle"}</span></span><b class="${cls(v)}">${pct(v)}</b></div>`}).join(''):'';
     $('news').innerHTML=L.slice(0,20).map(m=>`<div class="it"><div class="row"><b>${esc(m.sym)} ${esc(m.name)}</b><span class="mut">${when(m.pub*1000)}</span></div><p>${/^https?:/.test(m.link)?`<a href="${esc(m.link)}" target="_blank" rel="noopener">${esc(m.titel)}</a>`:esc(m.titel)}</p><p class="mut">${[['schon gelaufen',m.schon],['nach 1 Stunde',m.h1],['nach 1 Tag',m.d1],['nach 5 Tagen',m.d5]].filter(x=>x[1]!=null).map(([t,v])=>t+' '+pct(v)).join(', ')||'noch kein Kursvergleich'}</p></div>`).join('')||'<p class="mut">Noch keine passende Meldung.</p>'}
   catch(e){$('newsinfo').textContent='Meldungen nicht abrufbar ('+e.message+').'}}
+// ---- Überblick aus Tageskursen (rechnet der Radar alle 6 Stunden)
+let sig=null,filt='Alle';
+const eur=(x,w)=>nf(x,x>=1000?0:x>=1?2:4)+' '+({USD:'$',EUR:'€'}[w]||w), ganz=x=>nf(x*100,0)+' %';
+function drawSig(){if(!sig)return;const kinds=['Alle',...new Set(sig.m.map(m=>m.art))],good=sig.m.filter(m=>m.ok).length;
+  $('sigsum').innerHTML=`Sortiert danach, wie oft man nach 1 Jahr Halten im Plus lag. <b>Vorsicht bei den Signalen:</b> Nur in ${good} von ${sig.m.length} Märkten waren sie in beiden Zeithälften eine Hilfe. Das kann Zufall sein. Stand ${when(sig.stand*1000)}.`;
+  $('sigf').innerHTML=kinds.map(k=>`<button data-k="${esc(k)}" class="${k===filt?'on':''}">${esc({ETF:'Breite Märkte',Aktie:'Aktien',Rohstoff:'Rohstoffe'}[k]||k)}</button>`).join('');
+  $('sig').innerHTML=sig.m.filter(m=>filt==='Alle'||m.art===filt).sort((a,b)=>b.j1-a.j1).map(m=>{const c=m.c,lo=Math.min(...c),hi=Math.max(...c),d=c[c.length-1]/c[0]-1,k=m.sig==='Kaufen'?'up':m.sig==='Verkaufen'?'down':'';
+    return`<div><div class="row"><b>${esc(m.n)}</b><span>${esc(eur(m.p,m.w))}</span></div>
+    <div class="g"><svg viewBox="0 0 100 92" preserveAspectRatio="none" role="img" aria-label="Kurs der letzten 6 Monate"><polyline fill="none" vector-effect="non-scaling-stroke" stroke-width="2" stroke="${d>=0?'#7fe0b8':'#ff8fa3'}" points="${c.map((v,i)=>(i/(c.length-1)*100).toFixed(1)+','+(88-(v-lo)/((hi-lo)||1)*50).toFixed(1)).join(' ')}"/></svg><b class="${k}">${esc(m.sig)}</b></div>
+    <p class="mut">Signal seit ${new Date(m.seit*1000).toLocaleDateString('de-DE')}, ${m.ok?'in beiden Zeithälften hilfreich':'<b>nicht bewährt</b>'}. Pro Jahr ${pct(m.regel)} mit Signalen, ${pct(m.halten)} mit Liegenlassen.</p>
+    <p>1 Jahr halten: <b>${ganz(m.j1)}</b> der Fälle im Plus. Tiefster Absturz <b class="down">−${ganz(m.halten_dd)}</b>.</p></div>`}).join('')}
+$('sigf').onclick=e=>{const k=e.target.dataset?.k;if(k){filt=k;drawSig()}};
+async function loadSig(){const u=dataUrl('signale.json');if(!u){$('sigsum').textContent='Der Überblick erscheint nur in der App unter github.io.';return}
+  try{sig=await get(u,{t:Math.floor(Date.now()/6e5)});drawSig()}catch(e){if(!sig)$('sigsum').textContent='Überblick nicht abrufbar ('+e.message+').'}}
+loadSig();setInterval(loadSig,36e5);
 news();setInterval(news,3e5);document.addEventListener('visibilitychange',news);
 const ro=new ResizeObserver(()=>line($('chart'),S.hist,S.base));ro.observe($('chart'));
 fill();draw();

@@ -1,8 +1,9 @@
 """Signale aus Tageskursen: eine feste Trendregel, pro Markt an bis zu 10 Jahren geprüft.
-Kaufen/Verkaufen erscheint nur, wenn die Regel in BEIDEN Hälften der Vergangenheit geholfen hat."""
+Ergebnis Dezember 2026: Die Regel half nur in 3 von 44 Märkten in beiden Zeithälften, weniger als bei Zufallskursen.
+Darum steht neben jedem Signal, ob es sich bewährt hat, und es gibt dafür keine Pushs."""
 import json, os, sys, time, urllib.parse
 from datetime import datetime, timezone
-from radar import YAHOO, get, push, why
+from radar import YAHOO, get, why
 
 MARKETS = [("Welt-Aktien (ETF)", "URTH", "ETF"), ("S&P 500 (ETF)", "SPY", "ETF"), ("Nasdaq 100 (ETF)", "QQQ", "ETF"), ("DAX", "^GDAXI", "ETF"),
            ("Gold", "GC=F", "Rohstoff"), ("Silber", "SI=F", "Rohstoff"), ("Rohöl Brent", "BZ=F", "Rohstoff"), ("Kupfer", "HG=F", "Rohstoff"),
@@ -80,15 +81,17 @@ def analyse(name, sym, art):
     F = 63 if art != "Krypto" else 91
     allx = [c[i + F] > c[i] for i in range(a, n - F)]
     same = [c[i + F] > c[i] for i in range(a, n - F) if pos[i] == pos[-1]]
+    Y = PER
+    yr = [c[i + Y] / c[i] - 1 for i in range(0, n - Y)]
     k = n - 1
     while k > 0 and pos[k - 1] == pos[-1]:
         k -= 1
     base = "Kaufen" if s[-1] > 0 else "Halten" if pos[-1] > 0 else "Verkaufen"
     step = c[-130:]
     r4 = lambda x: round(x, 4)
-    return {"n": name, "sym": sym, "art": art, "sig": base if ok else "Abwarten", "roh": base, "ok": ok, "seit": rows[k][0], "p": round(rows[-1][2], 6), "w": cur,
+    return {"n": name, "sym": sym, "art": art, "sig": base, "ok": ok, "seit": rows[k][0], "p": round(rows[-1][2], 6), "w": cur,
             "t": rows[-1][0], "jahre": round((n - a) / PER, 1), "regel": r4(full[0]), "regel_dd": r4(full[1]), "halten": r4(full[2]), "halten_dd": r4(full[3]),
-            "h1": helped(h1), "h2": helped(h2), "hoeher": r4(sum(same) / len(same)) if same else None, "normal": r4(sum(allx) / len(allx)),
+            "j1": r4(sum(x > 0 for x in yr) / len(yr)), "j1_schlecht": r4(sorted(yr)[len(yr) // 20]), "h1": helped(h1), "h2": helped(h2), "hoeher": r4(sum(same) / len(same)) if same else None, "normal": r4(sum(allx) / len(allx)),
             "c": [float(f"{x / step[-1] * rows[-1][2]:.5g}") for x in step]}
 
 
@@ -111,13 +114,6 @@ def main():
     if not res:
         print("keine Kurse", err)
         return
-    was = {x["n"]: x["sig"] for x in old["m"]}
-    ch = [f"{x['n']}: {was[x['n']]} → {x['sig']}" for x in res if x["n"] in was and was[x["n"]] != x["sig"]]
-    if ch:
-        try:
-            push("Neue Signale", "\n".join(ch[:12]) + "\nErgebnis einer festen Regel, keine Anlageberatung.", "", 3)
-        except Exception as ex:
-            err["Push"] = why(ex)
     with open(path, "w", encoding="utf-8") as f:
         json.dump({"stand": int(time.time()), "fehler": err, "m": res}, f, ensure_ascii=False, separators=(",", ":"))
     print(len(res), "Märkte,", err)
