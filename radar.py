@@ -1,15 +1,18 @@
 """Meldungs-Radar: liest Nachrichten-Feeds, filtert nach festen Regeln, schickt Push über ntfy
 und misst danach, wie sich der Kurs entwickelt hat. Keine KI, kein Zugriff auf ein Depot."""
-import html, json, os, re, sys, time, urllib.parse, urllib.request
+import html, json, os, re, sys, time, urllib.error, urllib.parse, urllib.request
 import xml.etree.ElementTree as ET
 from datetime import datetime, timezone
 from email.utils import parsedate_to_datetime
 from zoneinfo import ZoneInfo
 
 FEEDS = json.loads(os.environ.get("RADAR_FEEDS", "null")) or [
-    ["GlobeNewswire Übernahmen", "https://www.globenewswire.com/en/AtomFeed/subjectcode/27-Mergers%20And%20Acquisitions/feedTitle/GlobeNewswire%20-%20Mergers%20And%20Acquisitions"],
+    # Mehrere Adressen je Quelle: die erste lesbare zählt
+    ["GlobeNewswire Übernahmen", "https://www.globenewswire.com/RssFeed/subjectcode/27-Mergers%20And%20Acquisitions/feedTitle/GlobeNewswire%20-%20Mergers%20And%20Acquisitions",
+     "https://www.globenewswire.com/en/AtomFeed/subjectcode/27-Mergers%20And%20Acquisitions/feedTitle/GlobeNewswire%20-%20Mergers%20And%20Acquisitions"],
+    ["PR Newswire", "https://www.prnewswire.com/rss/news-releases-list.rss"],
     ["Cointelegraph", "https://cointelegraph.com/rss"],
-    ["CoinDesk", "https://www.coindesk.com/arc/outboundfeeds/rss/?outputType=xml"],
+    ["CoinDesk", "https://www.coindesk.com/arc/outboundfeeds/rss/?outputType=xml", "https://www.coindesk.com/arc/outboundfeeds/rss"],
     ["CNBC", "https://www.cnbc.com/id/10001147/device/rss/rss.html"],
 ]
 YAHOO = os.environ.get("RADAR_YAHOO", "https://query1.finance.yahoo.com")
@@ -55,9 +58,27 @@ COINS = {"Bitcoin": "BTC", "Ethereum": "ETH", "Ether": "ETH", "Solana": "SOL", "
 
 
 def get(url, data=None, headers=None):
-    req = urllib.request.Request(url, data=data, headers={"User-Agent": "Mozilla/5.0 (Marktwache Radar)", **(headers or {})})
+    req = urllib.request.Request(url, data=data, headers={"User-Agent": "Mozilla/5.0 (compatible; MarktwacheRadar/1.0; +https://github.com/malosssi-design/marktwache)",
+                                                          "Accept": "application/rss+xml, application/atom+xml, application/xml, application/json, */*", **(headers or {})})
     with urllib.request.urlopen(req, timeout=20) as r:
         return r.read(5_000_000)
+
+
+def why(ex):
+    return f"HTTP {ex.code}" if isinstance(ex, urllib.error.HTTPError) else type(ex).__name__
+
+
+def read(urls):
+    errs = []
+    for u in urls:
+        try:
+            items = list(parse(get(u)))
+            if items:
+                return items
+            errs.append("leer")
+        except Exception as ex:
+            errs.append(why(ex))
+    raise RuntimeError(", ".join(errs))
 
 
 def clean(s):
@@ -175,12 +196,12 @@ def main():
     if d["tag"] != berlin.strftime("%Y-%m-%d"):
         d["tag"], d["anzahl"] = berlin.strftime("%Y-%m-%d"), 0
     seen, status, sent = set(d["gesehen"]), {}, 0
-    for name, url in FEEDS:
+    for name, *urls in FEEDS:
         try:
-            items = list(parse(get(url)))
+            items = read(urls)
             status[name] = f"{len(items)} Meldungen gelesen"
         except Exception as ex:
-            status[name] = f"nicht lesbar ({type(ex).__name__})"
+            status[name] = f"nicht lesbar ({ex})"
             continue
         for e in items:
             uid = (e["link"] or e["title"])[:300]
@@ -217,7 +238,18 @@ def main():
                         d["anzahl"] += 1
                         m["push"] = 1
                 except Exception as ex:
-                    status["Push"] = f"fehlgeschlagen ({type(ex).__name__})"
+                    status["Push"] = f"fehlgeschlagen ({why(ex)})"
+    for label, a in (("Aktienkurse", ("aktie", "SPY")), ("Kryptokurse", ("krypto", "BTC"))):
+        try:
+            status[label] = f"{len(series(*a, now - 86400))} Kurse gelesen"
+        except Exception as ex:
+            status[label] = f"nicht lesbar ({why(ex)})"
+    if os.environ.get("RADAR_TEST") == "1":  # nur beim Start von Hand
+        try:
+            if push("Marktwache: Test", "Der Radar läuft. Ab jetzt kommen hier Meldungen an.", "", 3):
+                print("Test-Push gesendet")
+        except Exception as ex:
+            status["Push"] = f"fehlgeschlagen ({why(ex)})"
     follow(d, now)
     d["gesehen"], d["meldungen"] = d["gesehen"][-3000:], d["meldungen"][:KEEP]
     d["stand"], d["status"] = int(now), status

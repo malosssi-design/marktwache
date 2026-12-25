@@ -24,6 +24,7 @@ jobs:
       - name: Meldungen prüfen
         env:
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          RADAR_TEST: ${{ github.event_name == 'workflow_dispatch' && '1' || '0' }}
         run: python3 radar.py data/meldungen.json
       - name: Speichern
         run: |
