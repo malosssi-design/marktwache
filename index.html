@@ -5,7 +5,7 @@
 :root{color-scheme:dark;--bg:#0f1214;--pan:#1b2024;--line:#343c43;--ink:#f4f6f7;--mut:#a9b4bc;--up:#3ddc97;--down:#ff6b6b;--acc:#6cb8ff;--on:#08131c;--pill:#2b3238}
 :root[data-theme=light]{color-scheme:light;--bg:#f3f5f6;--pan:#fff;--line:#cfd6db;--ink:#14191d;--mut:#55616a;--up:#08784b;--down:#c22b35;--acc:#0b63b0;--on:#fff;--pill:#e2e7ea}
 *{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,Roboto,sans-serif;padding-bottom:84px;overflow-x:clip}
-main,header{max-width:980px;margin:auto;padding:0 12px}header{display:flex;justify-content:space-between;align-items:center;padding-top:14px}h1{font-size:19px;margin:0}
+main,header{max-width:1240px;margin:auto;padding:0 12px}header{display:flex;justify-content:space-between;align-items:center;padding-top:14px}h1{font-size:19px;margin:0}
 h2{font-size:17px;margin:20px 0 8px}p{margin:6px 0}.mut{color:var(--mut);font-size:14px}.up{color:var(--up)}.down{color:var(--down)}
 button,input{font:inherit;color:inherit;background:var(--pan);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:8px 14px}button{cursor:pointer}:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 a{color:var(--acc)}[hidden]{display:none!important}
@@ -19,6 +19,7 @@ nav{position:fixed;inset:auto 0 0 0;display:flex;background:var(--pan);border-to
 dialog{border:0;padding:16px;background:var(--bg);color:var(--ink);width:min(560px,100%);max-width:none;max-height:92vh;margin:auto auto 0;border-radius:18px 18px 0 0;overflow-y:auto}dialog::backdrop{background:#000a}
 #d-c{width:100%;height:210px;display:block;margin:6px 0}.seg{display:flex;gap:6px;margin:8px 0}.seg button{flex:1;padding:4px;min-height:44px}.seg .on{background:var(--acc);color:var(--on);font-weight:600}.f{display:grid;grid-template-columns:1fr 1fr;gap:8px}.f label{font-size:14px;color:var(--mut)}.f input,.f select{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:8px 10px}.buy{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.buy input{grid-column:1/-1;font-size:18px}.buy button{font-weight:600}.buy .k{background:var(--up);color:var(--on)}.buy .v{background:var(--down);color:var(--on)}button:disabled{opacity:.4}
 .box{background:var(--pan);border-radius:12px;padding:10px 12px;margin:10px 0}
+@media(min-width:800px){dialog{margin:auto;border-radius:18px;width:min(760px,94vw)}.grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}.t{font-size:14px}nav{justify-content:center}nav button{max-width:180px}#d-c{height:260px}}
 </style></head><body>
 <header><h1>Marktwache</h1><span class="mut" id="cash"></span></header>
 <main>
@@ -36,7 +37,7 @@ dialog{border:0;padding:16px;background:var(--bg);color:var(--ink);width:min(560
 <p>Spanne zwischen Kauf- und Verkaufskurs und Übernachtkosten sind angenommene Werte. Bei Kurssprüngen kann ein Stop schlechter ausgeführt werden. Ist die Börse zu, kannst du nicht handeln.</p>
 <h2>Woher kommen die Daten?</h2>
 <p>Ein kleines Programm in deinem GitHub-Projekt holt mehrmals pro Stunde Kurse von Yahoo Finance und Meldungen von PR Newswire, CNBC und Cointelegraph. Schlagzeilen je Markt kommen etwa stündlich von Yahoo. Geplant ist alle 10 Minuten, GitHub startet es aber oft später, teils erst nach 40 Minuten. Oben unter Märkte steht immer der genaue Stand.</p>
-<p>Krypto und sechs US-Aktien (Tesla, Nvidia, Apple, Amazon, Coinbase, Palantir) lädt die App alle 10 Sekunden direkt von Binance, solange sie offen ist. Bei den Aktien ist es der Kurs vom Terminmarkt, er weicht leicht von der Börse ab. <b>Nur diese Märkte eignen sich zum Üben von Daytrading</b>, alle anderen kommen verspätet.</p>
+<p>Krypto, Euro/Dollar und mehrere bekannte US-Aktien lädt die App alle 10 Sekunden direkt von Binance, solange sie offen ist. Bei den Aktien ist es der Kurs vom Terminmarkt, er weicht leicht von der Börse ab. <b>Nur Märkte mit grünem Punkt eignen sich zum Üben von Daytrading</b>, alle anderen kommen verspätet.</p>
 <p><b>Token:</b> Weder App noch GitHub-Programm nutzen eine KI. Es kostet dich nichts, sie laufen zu lassen.</p>
 <h2>Wie entsteht Kaufen oder Verkaufen?</h2>
 <p>Je einen Punkt plus oder minus gibt es für den letzten Monat, die letzte Woche und die Nachrichten der letzten 3 Tage. Nach einem extremen Tagessprung gibt es einen Punkt dagegen. Ab +2 steht dort Kaufen, ab −2 Verkaufen, sonst Abwarten.</p>
@@ -52,7 +53,7 @@ dialog{border:0;padding:16px;background:var(--bg);color:var(--ink);width:min(560
 <div class="seg" id="d-dir"><button data-d="1" class="on">Long: steigt</button><button data-d="-1">Short: fällt</button></div>
 <div class="f"><label>Einsatz in €<input id="amt" type="number" inputmode="decimal" min="1" step="any"></label><label>Hebel<select id="lev"></select></label>
 <label>Stop bei Verlust in % vom Kurs<input id="sl" type="number" inputmode="decimal" min="0.1" step="any" placeholder="ohne"></label><label>Ziel bei Gewinn in % vom Kurs<input id="tp" type="number" inputmode="decimal" min="0.1" step="any" placeholder="ohne"></label></div>
-<div id="d-calc"></div><button id="b-k" style="width:100%;margin-top:8px;background:var(--acc);color:var(--on);font-weight:600">Eröffnen</button><p id="d-m" role="status"></p></div>
+<div id="d-rec"></div><div id="d-calc"></div><button id="b-k" style="width:100%;margin-top:8px;background:var(--acc);color:var(--on);font-weight:600">Eröffnen</button><p id="d-m" role="status"></p></div>
 <div id="d-pos"></div>
 <div class="box"><b>Ausblick 1 Woche</b><p id="d-o"></p></div><div class="box"><b>Warum dieses Signal?</b><div id="d-w"></div><p class="mut" id="d-q"></p></div>
 <b>Nachrichten</b><div id="d-news"></div></dialog>
@@ -62,17 +63,18 @@ const $=i=>document.getElementById(i),KEY='marktwache-depot1',FEE=.0025;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const nf=(x,d=2)=>x.toLocaleString('de-DE',{minimumFractionDigits:d,maximumFractionDigits:d});
 const eur=x=>(x<0?'−':'')+nf(Math.abs(x))+' €',pct=(x,d=1)=>(x>=0?'+':'−')+nf(Math.abs(x)*100,d)+'\u00a0%',cls=x=>x>=0?'up':'down';
-const px=(x,w)=>nf(x,x>=1000?0:x>=10?2:x>=1?3:4)+' '+({USD:'$',EUR:'€'}[w]||w);
+const px=(x,w)=>nf(x,x>=1000?0:x>=10?2:4)+' '+({USD:'$',EUR:'€',JPY:'¥'}[w]||w);
 const when=t=>new Date(t*1000).toLocaleString('de-DE',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
 const pill=s=>`<span class="pill ${s==='Kaufen'?'k':s==='Verkaufen'?'v':''}">${esc(s)}</span>`;
 const link=(u,t)=>/^https?:\/\//.test(u||'')?`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>`:esc(t);
 const T={"1T": {"Hammer": [54, 55], "Sternschnuppe": [46, 45], "Bullish Engulfing": [54, 55], "Bearish Engulfing": [45, 45], "Morgenstern": [52, 55], "Abendstern": [48, 45], "Drei weiße Soldaten": [54, 55], "Drei schwarze Krähen": [50, 45], "Kaufen": [55, 55], "Verkaufen": [44, 45]}, "1Tk": {"Hammer": [51, 49], "Sternschnuppe": [54, 51], "Bullish Engulfing": [50, 49], "Bearish Engulfing": [53, 51], "Morgenstern": [47, 49], "Abendstern": [53, 51], "Drei weiße Soldaten": [55, 49], "Drei schwarze Krähen": [55, 51], "Kaufen": [52, 49], "Verkaufen": [49, 51]}, "15m": {"Hammer": [51, 49], "Sternschnuppe": [52, 50], "Bullish Engulfing": [49, 49], "Bearish Engulfing": [49, 50], "Morgenstern": [49, 49], "Abendstern": [49, 50], "Drei weiße Soldaten": [45, 49], "Drei schwarze Krähen": [46, 50], "Kaufen": [47, 49], "Verkaufen": [46, 50]}, "1h": {"Hammer": [49, 49], "Sternschnuppe": [50, 50], "Bullish Engulfing": [48, 49], "Bearish Engulfing": [49, 50], "Morgenstern": [47, 49], "Abendstern": [48, 50], "Drei weiße Soldaten": [49, 49], "Drei schwarze Krähen": [48, 50], "Kaufen": [47, 49], "Verkaufen": [47, 50]}};
-const PERP=new Set(['TSLA','NVDA','AAPL','AMZN','COIN','PLTR']),BULL=new Set(['Hammer','Bullish Engulfing','Morgenstern','Drei weiße Soldaten']);
+const PERP=new Set(['TSLA','NVDA','AAPL','AMZN','COIN','PLTR','META','GOOGL','MSFT','AMD','INTC','MSTR','HOOD','SMCI','GME']),conf={},dead={},BULL=new Set(['Hammer','Bullish Engulfing','Morgenstern','Drei weiße Soldaten']);
 const spark=(c,h=26)=>{const lo=Math.min(...c),hi=Math.max(...c);return`<svg viewBox="0 0 100 ${h}" preserveAspectRatio="none" aria-hidden="true"><polyline fill="none" vector-effect="non-scaling-stroke" stroke-width="1.8" style="stroke:${c[c.length-1]>=c[0]?'var(--up)':'var(--down)'}" points="${c.map((v,i)=>(i/(c.length-1)*100).toFixed(1)+','+(h-2-(v-lo)/((hi-lo)||1)*(h-4)).toFixed(1)).join(' ')}"/></svg>`};
-const isC=m=>m.art==='Krypto',bin=m=>isC(m)?m.sym.replace('-USD','USDT'):PERP.has(m.sym)?m.sym+'USDT':'';
+const isC=m=>m.art==='Krypto',isS=m=>isC(m)||m.sym==='EURUSD=X',bin=m=>m.sym==='EURUSD=X'?'EURUSDT':isC(m)?m.sym.replace('-USD','USDT'):conf[m.sym]?m.sym+'USDT':'';
+const DT=new Set(['EURUSD=X','GBPUSD=X','USDJPY=X','GC=F','BZ=F','QQQ','^GDAXI']),isDT=m=>isC(m)||PERP.has(m.sym)||DT.has(m.sym);
 // cap: EU-Höchsthebel, spr: angenommene Spanne, nt: angenommene Kosten je Nacht auf das Volumen
-const cond=m=>isC(m)?{cap:2,spr:.003,nt:.0005}:m.sym==='GC=F'?{cap:20,spr:.0004,nt:.0002}:m.art==='Rohstoffe'?{cap:10,spr:.001,nt:.0002}:['SPY','QQQ','^GDAXI'].includes(m.sym)?{cap:20,spr:.0003,nt:.0002}:{cap:5,spr:.0015,nt:.0002};
-const fresh=()=>({v:2,cash:1000,pos:[],tr:[]});let D=fresh(),mk=null,rad=null,filt='Alle',cur=null,ok=true,iv='15m',dir=1,kl=null,busy=false;const quoteL={};
+const cond=m=>isC(m)?{cap:2,spr:.003,nt:.0005}:m.art==='Devisen'?{cap:30,spr:.0001,nt:.0001}:m.sym==='GC=F'?{cap:20,spr:.0004,nt:.0002}:m.art==='Rohstoffe'?{cap:10,spr:.001,nt:.0002}:['SPY','QQQ','^GDAXI'].includes(m.sym)?{cap:20,spr:.0003,nt:.0002}:{cap:5,spr:.0015,nt:.0002};
+const fresh=()=>({v:2,cash:1000,pos:[],tr:[]});let D=fresh(),mk=null,rad=null,filt='Daytrading',cur=null,ok=true,iv='15m',dir=1,kl=null,kf=null,own={},rec=null,busy=false;const quoteL={};
 try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&(x.v===2||x.v===1))D=x}catch(e){ok=false}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){ok=false}};
 const theme=t=>{if(t==='light')document.documentElement.dataset.theme='light';else delete document.documentElement.dataset.theme;for(const b of document.querySelectorAll('[data-th]'))b.className=b.dataset.th===t?'on':'';try{localStorage.setItem('marktwache-farbe',t)}catch(e){}};
@@ -80,9 +82,10 @@ let th='dark';try{th=localStorage.getItem('marktwache-farbe')||th}catch(e){}them
 const msg=t=>{$('msg').textContent=t;$('msg').hidden=!t};
 const base=location.hostname.endsWith('.github.io')?'https://raw.githubusercontent.com/'+location.hostname.split('.')[0]+'/'+location.pathname.split('/')[1]+'/daten/':'data/';
 const get=async u=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),12000);try{const r=await fetch(u,{signal:c.signal});if(!r.ok)throw Error('HTTP '+r.status);return await r.json()}finally{clearTimeout(t)}};
-const klines=async(m,i,n,from)=>(await get((isC(m)?'https://data-api.binance.vision/api/v3':'https://fapi.binance.com/fapi/v1')+`/klines?symbol=${bin(m)}&interval=${i}&limit=${n}`+(from?'&startTime='+Math.floor(from):''))).map(k=>[+k[1],+k[2],+k[3],+k[4],k[0]]);
-const by=s=>mk?.m.find(m=>m.sym===s),fx=m=>m.w==='EUR'?1:mk.fx,isLive=m=>quoteL[m.sym]&&Date.now()-quoteL[m.sym]<9e4;
-const open=m=>isC(m)||isLive(m)||Date.now()/1000-m.t<2700;
+const klines=async(m,i,n,from)=>(await get((isS(m)?'https://data-api.binance.vision/api/v3':'https://fapi.binance.com/fapi/v1')+`/klines?symbol=${bin(m)}&interval=${i}&limit=${n}`+(from?'&startTime='+Math.floor(from):''))).map(k=>[+k[1],+k[2],+k[3],+k[4],k[0]]);
+const by=s=>mk?.m.find(m=>m.sym===s),fx=m=>m.w==='EUR'?1:m.w==='JPY'?mk.fx*(by('USDJPY=X')?.p||155):mk.fx,isLive=m=>quoteL[m.sym]&&Date.now()-quoteL[m.sym]<9e4;
+const fxOpen=()=>{const d=new Date(),t=d.getUTCDay()*24+d.getUTCHours();return t>=22&&t<142};
+const open=m=>m.art==='Devisen'&&!fxOpen()?false:isC(m)||isLive(m)||Date.now()/1000-m.t<2700;
 const fin=(p,t=Date.now())=>p.lev>1||p.d<0?p.q*p.e/p.fx*p.nt*Math.max(0,Math.floor(t/864e5)-Math.floor(p.t/864e5)):0;
 const plAt=(p,x,t)=>Math.max(-p.mar,p.d*p.q*(x*(1-p.d*p.spr/2)-p.e)/p.fx-fin(p,t));
 const pl=p=>{const m=by(p.s);if(m)p.last=m.p;return plAt(p,p.last??p.e)};
@@ -106,9 +109,10 @@ function migrate(){if(D.v!==1)return;const P=[];for(const s in D.pos){const o=D.
 async function load(){try{const d=await get(base+'markt.json?t='+Math.floor(Date.now()/6e4));if(!mk||d.stand>=mk.stand){const o=mk;mk=d;if(o)for(const m of mk.m)if(isLive(m)){const x=o.m.find(y=>y.sym===m.sym);if(x){m.o=x.o;m.p=x.p;m.d=x.d;m.t=x.t}}}msg('');migrate()}catch(e){msg('Daten nicht abrufbar ('+e.message+'). Prüfe das Internet.')}
   try{rad=await get(base+'meldungen.json?t='+Math.floor(Date.now()/6e4))}catch(e){}draw();live()}
 const put=(m,p)=>{if(!(p>0))return;m.o??=m.p/(1+m.d);m.p=p;m.d=p/m.o-1;m.t=Date.now()/1000;m.c[m.c.length-1]=p;quoteL[m.sym]=Date.now()};
-async function live(){if(!mk||document.hidden)return;const C=mk.m.filter(isC),A=mk.m.filter(m=>PERP.has(m.sym));
+async function live(){if(!mk||document.hidden)return;const C=mk.m.filter(isS),A=mk.m.filter(m=>PERP.has(m.sym)&&!(dead[m.sym]>Date.now()));
   await Promise.allSettled([get('https://data-api.binance.vision/api/v3/ticker/price?symbols='+encodeURIComponent(JSON.stringify(C.map(bin)))).then(r=>{for(const x of r){const m=C.find(m=>bin(m)===x.symbol);if(m)put(m,+x.price)}}),
-    ...A.map(m=>get('https://fapi.binance.com/fapi/v1/ticker/price?symbol='+bin(m)).then(x=>put(m,+x.price)))]);
+    ...A.map(m=>get('https://fapi.binance.com/fapi/v1/ticker/price?symbol='+m.sym+'USDT').then(x=>{const p=+x.price;
+      if(!conf[m.sym]&&!(Math.abs(p/m.p-1)<.15))throw 0;conf[m.sym]=1;put(m,p)}).catch(()=>{if(!conf[m.sym])dead[m.sym]=Date.now()+18e5}))]);
   await check();draw();if(cur&&$('dlg').open)candles()}
 
 function pats(k){const n=k.length-1,B=j=>k[j][3]-k[j][0],a=[];if(n<8)return a;
@@ -119,8 +123,16 @@ function pats(k){const n=k.length-1,B=j=>k[j][3]-k[j][0],a=[];if(n<8)return a;
     add('Morgenstern',b2<0&&Math.abs(b1)<.4*Math.abs(b2)&&b>0&&c>mid&&fall);add('Abendstern',b2>0&&Math.abs(b1)<.4*Math.abs(b2)&&b<0&&c<mid&&rise);
     add('Drei weiße Soldaten',b>0&&b1>0&&b2>0&&big(i)&&big(i-1));add('Drei schwarze Krähen',b<0&&b1<0&&b2<0&&big(i)&&big(i-1))}
   return a}
-async function candles(){const m=by(cur);if(!m)return;const s=cur,i=iv;let k=m.k||[];if(i!=='1T'||isC(m)){try{k=await klines(m,i==='1T'?'1d':i,48)}catch(e){k=i==='1T'?m.k||[]:null}}if(s!==cur||i!==iv)return;kl=k;paint()}
-function paint(){const m=by(cur),k=kl,W=$('d-c').clientWidth||340,H=210;
+async function candles(){const m=by(cur);if(!m)return;const s=cur,i=iv;let k=m.k||[];if(i!=='1T'||isS(m)){try{k=await klines(m,i==='1T'?'1d':i,300)}catch(e){k=i==='1T'?m.k||[]:null}}if(s!==cur||i!==iv)return;kf=k;kl=k&&k.slice(-48);advise();paint();detail()}
+// Stop so weit weg, dass ihn in 8 Kerzen nur etwa jede fünfte Position durch normales Schwanken erreicht hätte
+const noise=(m,k)=>{if(!k||k.length<30)return 0;const a=[];for(let i=0;i<k.length-9;i++){const e=k[i][3],n=k.slice(i+1,i+9);a.push(1-Math.min(...n.map(x=>x[2]))/e,Math.max(...n.map(x=>x[1]))/e-1)}
+  a.sort((x,y)=>x-y);return Math.max(a[Math.floor(a.length*.8)],3*cond(m).spr)};
+function advise(){const m=by(cur),x=m&&noise(m,kf);rec=null;if(!x)return;const c=cond(m),L=+$('lev').value||1,q=x*100,d=q<.5?3:q<10?2:1,sl=+q.toFixed(d);
+  rec={sl,tp:+(q*2).toFixed(d),amt:Math.max(1,Math.floor(Math.min(D.cash,sum()*.3,sum()*.01/((x+c.spr)*L)))),tight:x>=.45/L};
+  for(const k of ['sl','tp','amt'])if(!own[k])$(k).value=k==='amt'&&D.cash<1?0:rec[k]}
+const recTxt=m=>{if(!rec)return'<p class="mut">Für einen Stop-Vorschlag fehlen gerade Kerzen.</p>';const w={'5m':'40 Minuten','15m':'2 Stunden','1h':'8 Stunden','1T':'8 Tage'}[iv];
+  return`<p><b>Vorschlag:</b> Stop ${nf(rec.sl,2)}&nbsp;%, Ziel ${nf(rec.tp,2)}&nbsp;%, Einsatz ${eur(rec.amt)}.</p><p class="mut">Berechnet für etwa ${w} Haltedauer. Diesen Stop hätte normales Schwanken zuletzt nur in etwa 1 von 5 Fällen erreicht. Der Einsatz ist so gewählt, dass du am Stop höchstens etwa 1&nbsp;% vom Depot verlierst und nie mehr als 30&nbsp;% in einem Trade steckt.</p>${rec.tight?'<p class="down">Für diesen Stop ist der Hebel zu hoch. Die Zwangsschließung käme fast gleichzeitig oder vorher.</p>':''}${Object.values(own).some(Boolean)?'<button id="b-rec">Vorschlag wieder übernehmen</button>':''}`};
+function paint(){const m=by(cur),k=kl,W=$('d-c').clientWidth||340,H=$('d-c').clientHeight||210;
   $('d-iv').innerHTML=(bin(m)?['5m','15m','1h','1T']:['1T']).map(x=>`<button data-i="${x}" class="${x===iv?'on':''}">${{'5m':'5 Min','15m':'15 Min','1h':'1 Std','1T':'1 Tag'}[x]}</button>`).join('');
   $('d-src').textContent=bin(m)?(isC(m)?'Live von Binance.':'Live vom Binance-Terminmarkt.'):'Nur Tageskerzen, Kurs verspätet. Nicht für Daytrading geeignet.';
   if(!k||!k.length){$('d-c').innerHTML='';$('d-pat').innerHTML='<p class="mut">Kerzen gerade nicht abrufbar.</p>';return}
@@ -134,10 +146,10 @@ function paint(){const m=by(cur),k=kl,W=$('d-c').clientWidth||340,H=210;
   $('d-pat').innerHTML=a.map(([n,g])=>`<p><b class="${BULL.has(n)?'up':'down'}">${n}</b>, ${g?`vor ${g+1} Kerzen`:'letzte Kerze'}. Soll ${BULL.has(n)?'steigende':'fallende'} Kurse anzeigen. ${t?.[n]?`Im Test richtig: ${t[n][0]}&nbsp;%, ohne Muster ${t[n][1]}&nbsp;%.${!isC(m)&&iv!=='1T'?' Getestet nur an Krypto.':''}`:'Für diese Kerzenlänge nicht getestet.'}</p>`).join('')||'<p class="mut">Kein bekanntes Muster in den letzten 4 Kerzen.</p>'}
 
 function draw(){if(!mk)return;
-  const kinds=['Alle',...new Set(mk.m.map(m=>m.art))],late=Date.now()/1000-mk.stand;
-  $('chips').innerHTML=[...kinds,'Live','Kaufen','Verkaufen'].map(k=>`<button data-k="${esc(k)}" class="${k===filt?'on':''}">${esc(k==='Kaufen'||k==='Verkaufen'?'Signal: '+k:k==='Live'?'Live fürs Daytrading':k)}</button>`).join('');
+  const kinds=['Alle',...['Krypto','Aktien USA','Devisen','Rohstoffe','Breite Märkte','Aktien Deutschland'].filter(a=>mk.m.some(m=>m.art===a))],late=Date.now()/1000-mk.stand;
+  $('chips').innerHTML=['Daytrading',...kinds,'Kaufen','Verkaufen'].map(k=>`<button data-k="${esc(k)}" class="${k===filt?'on':''}">${esc(k==='Kaufen'||k==='Verkaufen'?'Signal: '+k:k)}</button>`).join('');
   $('st').textContent='Stand '+when(mk.stand)+(late>5400?'. Achtung, seit über 90 Minuten keine neuen Daten.':', mit Punkt markierte Kurse sind live.');
-  $('grid').innerHTML=kinds.slice(1).map(k=>{const L=mk.m.filter(m=>m.art===k&&(filt==='Alle'||filt===k||filt===m.sig||(filt==='Live'&&isLive(m))));if(!L.length)return'';
+  $('grid').innerHTML=kinds.slice(1).map(k=>{const L=mk.m.filter(m=>m.art===k&&(filt==='Alle'||filt===k||filt===m.sig||(filt==='Daytrading'&&isDT(m))));if(!L.length)return'';
     return`<h2>${esc(k)}${L.some(open)?'':' <span class="mut">Börse zu</span>'}</h2><div class="grid">`+L.map(m=>`<button class="t" data-s="${esc(m.sym)}"><b>${isLive(m)?'<i style="color:var(--up);font-style:normal" title="live">● </i>':''}${esc(m.n)}</b><span>${px(m.p,m.w)}</span><span class="${cls(m.d)}">${pct(m.d)}</span>${spark(m.c)}${pill(m.sig)}</button>`).join('')+'</div>'}).join('')||'<p>Gerade kein passender Markt.</p>';
   const tot=sum(),g=tot-1000,used=D.pos.reduce((a,p)=>a+p.mar,0);
   $('cash').textContent='Depot '+eur(tot);$('sum').textContent=eur(tot);$('pl').innerHTML=`<b class="${cls(g)}">${pct(g/1000,2)}</b> seit Start. ${eur(D.cash)} frei, ${eur(used)} eingesetzt`;
@@ -153,7 +165,7 @@ function draw(){if(!mk)return;
   if(!ok)msg('Dieser Browser speichert dein Depot nicht. Öffne die App in Chrome.');
   if(cur&&$('dlg').open)detail()}
 const item=(n,who)=>`<div class="it"><span class="mut">${who?esc(who)+', ':''}${when(n.t)} ${n.s>0?'<b class="up">eher gut</b>':n.s<0?'<b class="down">eher schlecht</b>':''}</span><br>${link(n.l,n.x)}</div>`;
-const card=p=>{const m=by(p.s),g=pl(p),w=m?.w||'USD',f=fin(p);return`<div class="box"><div class="row"><b>${esc(p.n)} ${p.d<0?'Short':'Long'} ${p.lev}-fach</b><b class="${cls(g)}">${g>=0?'+':''}${eur(g)}</b></div><p class="mut">Einsatz ${eur(p.mar)} (${pct(g/p.mar)}), Volumen ${eur(p.mar*p.lev)}<br>Einstieg ${px(p.e,w)}, jetzt ${px(p.last??p.e,w)}${p.sl?`<br>Stop ${px(p.sl,w)}`:''}${p.tp?`${p.sl?', ':'<br>'}Ziel ${px(p.tp,w)}`:''}${p.liq?`<br>Zwangsschließung bei ${px(p.liq,w)}`:''}${f>.004?`<br>Übernachtkosten ${eur(f)}`:''}</p><button data-c="${esc(p.id)}">Schließen</button></div>`};
+const card=p=>{const m=by(p.s),g=pl(p),w=m?.w||'USD',f=fin(p);return`<div class="box"><div class="row"><b>${esc(p.n)} ${p.d<0?'Short':'Long'} ${p.lev}-fach</b><b class="${cls(g)}">${g>=0?'+':''}${eur(g)}</b></div><p class="mut">Einsatz ${eur(p.mar)} (${pct(g/p.mar)}), Volumen ${eur(p.mar*p.lev)}<br>Einstieg ${px(p.e,w)}, jetzt ${px(p.last??p.e,w)}${p.sl?`<br>Stop ${px(p.sl,w)}`:''}${p.tp?`${p.sl?', ':'<br>'}Ziel ${px(p.tp,w)}`:''}${p.liq?`<br>Zwangsschließung bei ${px(p.liq,w)}`:''}${f>.004?`<br>Übernachtkosten ${eur(f)}`:''}</p><button data-c="${esc(p.id)}">Schließen</button>${p.sl?'':` <button data-n="${esc(p.id)}">Stop nachtragen</button>`}</div>`};
 
 function detail(){const m=by(cur);if(!m)return;const c=cond(m),o=open(m);
   $('d-n').textContent=m.n;$('d-p').innerHTML=px(m.p,m.w)+` <span class="${cls(m.d)}" style="font-size:16px">${pct(m.d)} heute</span>`;$('d-s').innerHTML=pill(m.sig);
@@ -162,25 +174,29 @@ function detail(){const m=by(cur);if(!m)return;const c=cond(m),o=open(m);
   $('d-w').innerHTML=m.warum.map(([v,t])=>`<div class="row"><span>${esc(t)}</span><b class="${v>0?'up':v<0?'down':'mut'}">${v>0?'+1':v<0?'−1':'0'}</b></div>`).join('');
   const t=T[isC(m)?'1Tk':'1T'][m.sig];$('d-q').textContent=t?`Trefferquote im Test: ${t[0]} %. Ohne Signal wären es ${t[1]} % gewesen. ${Math.abs(t[0]-t[1])<=2?'Das Signal bringt also praktisch nichts.':'Der Unterschied war über die Jahre nicht verlässlich.'}`:'Abwarten: Die Lage ist nicht eindeutig.';
   const a=+$('amt').value,L=+$('lev').value||1,x=calc(m,dir,a||0,L),sl=+$('sl').value,vol=(a||0)*L;
-  $('d-calc').innerHTML=!o?'<p class="down">Die Börse ist zu. Handeln geht erst wieder, wenn sie öffnet.</p>':`<p class="mut">Volumen ${eur(vol)}. Die Spanne kostet sofort etwa ${eur(vol*c.spr)}${L>1||dir<0?`, jede Nacht etwa ${eur(vol*c.nt)}`:''}.${x.liq?` Zwangsschließung bei ${px(x.liq,m.w)}, also ${pct(x.liq/m.p-1)}.`:''}</p>`+(sl>0?`<p>Am Stop verlierst du etwa <b class="down">${eur(Math.min(a,vol*(sl/100+c.spr)))}</b>, das sind ${nf(Math.min(a,vol*(sl/100+c.spr))/sum()*100,1)}&nbsp;% vom Depot.</p>`:L>1?'<p class="down">Ohne Stop kannst du bei Hebel schnell die Hälfte des Einsatzes oder mehr verlieren.</p>':'');
+  const R=o?recTxt(m):'';if($('d-rec').innerHTML!==R)$('d-rec').innerHTML=R;$('d-calc').innerHTML=!o?'<p class="down">Die Börse ist zu. Handeln geht erst wieder, wenn sie öffnet.</p>':`<p class="mut">Volumen ${eur(vol)}. Die Spanne kostet sofort etwa ${eur(vol*c.spr)}${L>1||dir<0?`, jede Nacht etwa ${eur(vol*c.nt)}`:''}.${x.liq?` Zwangsschließung bei ${px(x.liq,m.w)}, also ${pct(x.liq/m.p-1)}.`:''}</p>`+(sl>0?`<p>Am Stop verlierst du etwa <b class="down">${eur(Math.min(a,vol*(sl/100+c.spr)))}</b>, das sind ${nf(Math.min(a,vol*(sl/100+c.spr))/sum()*100,1)}&nbsp;% vom Depot.</p>`:L>1?'<p class="down">Ohne Stop kannst du bei Hebel schnell die Hälfte des Einsatzes oder mehr verlieren.</p>':'');
   $('b-k').disabled=!o||D.cash<1;$('b-k').textContent=dir>0?'Long eröffnen':'Short eröffnen';
   $('d-pos').innerHTML=D.pos.filter(p=>p.s===cur).map(card).join('');
   const h=m.news.map(n=>item(n)).join('')||'<p class="mut">Keine passenden Nachrichten in den letzten 3 Tagen.</p>';if($('d-news').dataset.k!==cur+m.news.length){$('d-news').dataset.k=cur+m.news.length;$('d-news').innerHTML=h}}
-const show=s=>{cur=s;const m=by(s);if(!m)return;$('d-m').textContent='';$('amt').value=Math.max(0,Math.min(100,Math.floor(D.cash)));$('sl').value=$('tp').value='';
-  $('lev').innerHTML=[1,2,3,5,10,20].filter(x=>x<=cond(m).cap).map(x=>`<option value="${x}">${x===1?'ohne (1)':x+'-fach'}</option>`).join('');if(!bin(m))iv='1T';else if(iv==='1T')iv='15m';
-  kl=null;if(!$('dlg').open)$('dlg').showModal();$('dlg').scrollTop=0;detail();candles()};
+const show=s=>{cur=s;const m=by(s);if(!m)return;$('d-m').textContent='';$('amt').value=Math.max(0,Math.min(100,Math.floor(D.cash)));$('sl').value=$('tp').value='';own={};rec=null;
+  $('lev').innerHTML=[1,2,3,5,10,20,30].filter(x=>x<=cond(m).cap).map(x=>`<option value="${x}">${x===1?'ohne (1)':x+'-fach'}</option>`).join('');if(!bin(m))iv='1T';else if(iv==='1T')iv='15m';
+  kl=kf=null;if(!$('dlg').open)$('dlg').showModal();$('dlg').scrollTop=0;detail();candles()};
 $('grid').onclick=e=>{const b=e.target.closest('[data-s]');if(b)show(b.dataset.s)};
-const closeP=e=>{const id=e.target.dataset?.c;if(!id)return;const p=D.pos.find(x=>x.id===id),m=p&&by(p.s);if(!m)return;if(!open(m)){(cur&&$('dlg').open?t=>$('d-m').textContent=t:msg)('Die Börse ist zu. Schließen geht erst, wenn sie öffnet.');return}shut(p,m.p,'Selbst geschlossen');save();draw();if($('dlg').open)paint()};
+async function addStop(id){const p=D.pos.find(x=>x.id===id),m=p&&by(p.s);if(!m)return;const say=t=>cur&&$('dlg').open?$('d-m').textContent=t:msg(t);
+  let k=m.k;if(bin(m))try{k=await klines(m,'15m',300)}catch(e){}const x=noise(m,k);if(!x||!D.pos.includes(p))return say('Gerade fehlen Kerzen für einen Stop.');
+  const s=m.p*(1-p.d*x);if(p.liq&&p.d*s<=p.d*p.liq)return say('Kein Stop möglich, die Zwangsschließung liegt schon näher.');p.sl=s;p.chk=Math.ceil(Date.now()/6e4)*6e4;save();draw();if(cur&&$('dlg').open)paint();say('Stop gesetzt bei '+px(s,m.w)+'.')}
+const closeP=e=>{if(e.target.dataset?.n)return addStop(e.target.dataset.n);const id=e.target.dataset?.c;if(!id)return;const p=D.pos.find(x=>x.id===id),m=p&&by(p.s);if(!m)return;if(!open(m)){(cur&&$('dlg').open?t=>$('d-m').textContent=t:msg)('Die Börse ist zu. Schließen geht erst, wenn sie öffnet.');return}shut(p,m.p,'Selbst geschlossen');save();draw();if($('dlg').open)paint()};
 $('hold').onclick=closeP;$('d-pos').onclick=closeP;
 $('d-x').onclick=()=>$('dlg').close();$('dlg').onclick=e=>{if(e.target===$('dlg'))$('dlg').close()};
 $('d-iv').onclick=e=>{const i=e.target.dataset?.i;if(i){iv=i;candles()}};
 $('d-dir').onclick=e=>{const d=+e.target.dataset?.d;if(d){dir=d;for(const b of $('d-dir').children)b.className=+b.dataset.d===d?'on':'';detail()}};
-for(const i of ['amt','lev','sl','tp'])$(i).oninput=detail;
+for(const i of ['amt','sl','tp'])$(i).oninput=()=>{own[i]=true;detail()};$('lev').oninput=()=>{advise();detail()};
+$('d-rec').onclick=e=>{if(e.target.id==='b-rec'){own={};advise();detail()}};
 $('b-k').onclick=()=>{const m=by(cur),a=+$('amt').value,L=+$('lev').value,sl=+$('sl').value,tp=+$('tp').value,say=t=>$('d-m').textContent=t;if(!open(m))return;
   if(!(a>=1)||a>D.cash+.001)return say('Bitte einen Einsatz zwischen 1 € und '+eur(D.cash)+' eingeben.');if(sl<0||tp<0||(sl>=100)||(dir<0&&tp>=100))return say('Stop oder Ziel passt nicht.');
   const x=calc(m,dir,a,L),c=cond(m),p={id:cur+Date.now(),s:cur,n:m.n,d:dir,lev:L,q:x.q,e:x.e,fx:fx(m),mar:a,spr:c.spr,nt:c.nt,liq:x.liq,sl:sl?m.p*(1-dir*sl/100):0,tp:tp?m.p*(1+dir*tp/100):0,t:Date.now(),chk:Math.ceil(Date.now()/6e4)*6e4};
   if(p.sl&&p.liq&&dir*p.sl<=dir*p.liq)return say('Dein Stop liegt hinter der Zwangsschließung. Wähle einen engeren Stop oder weniger Hebel.');
-  D.cash=Math.max(0,D.cash-a);D.pos.unshift(p);D.tr.unshift({a:'Eröffnet, Signal '+m.sig,n:m.n,d:dir,lev:L,t:Date.now()/1000,e:a});save();draw();paint();say('Eröffnet zu '+px(x.e,m.w)+'.'+(bin(m)?'':' Achtung: Der Kurs ist verspätet.'))};
+  D.cash=Math.max(0,D.cash-a);D.pos.unshift(p);D.tr.unshift({a:'Eröffnet, Signal '+m.sig,n:m.n,d:dir,lev:L,t:Date.now()/1000,e:a});save();own={};advise();draw();paint();say('Eröffnet zu '+px(x.e,m.w)+'.'+(bin(m)?'':' Achtung: Der Kurs ist verspätet.'))};
 $('chips').onclick=e=>{const k=e.target.dataset?.k;if(k){filt=k;draw()}};
 $('nav').onclick=e=>{const v=e.target.dataset?.v;if(!v)return;for(const b of $('nav').children)b.className=b.dataset.v===v?'on':'';for(const s of 'mdni')$('v-'+s).hidden=s!==v;scrollTo(0,0)};
 let sure=0;$('reset').onclick=()=>{if(Date.now()-sure>4000){sure=Date.now();$('reset').textContent='Wirklich? Nochmal tippen';setTimeout(()=>$('reset').textContent='Depot auf 1.000 € zurücksetzen',4000);return}sure=0;D=fresh();save();draw()};

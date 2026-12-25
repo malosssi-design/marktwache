@@ -11,9 +11,11 @@ M = [("Welt-Aktien", "URTH", "Breite Märkte", "msci world|global stocks|world s
      ("Dogecoin", "DOGE-USD", "Krypto", "dogecoin|doge"), ("Chainlink", "LINK-USD", "Krypto", "chainlink"),
      ("Gold", "GC=F", "Rohstoffe", "gold|bullion"), ("Silber", "SI=F", "Rohstoffe", "silver"), ("Öl (Brent)", "BZ=F", "Rohstoffe", "oil|brent|crude|opec|hormuz"),
      ("Kupfer", "HG=F", "Rohstoffe", "copper")]
+M += [("Euro/Dollar", "EURUSD=X", "Devisen", "euro|eur/usd|ecb|dollar"), ("Pfund/Dollar", "GBPUSD=X", "Devisen", "pound|sterling|gbp/usd|bank of england"),
+      ("Dollar/Yen", "USDJPY=X", "Devisen", "yen|usd/jpy|bank of japan|boj")]
 M += [(n, s, "Aktien USA", k or n.lower()) for n, s, k in [("Nvidia", "NVDA", ""), ("Tesla", "TSLA", ""), ("Apple", "AAPL", ""), ("Amazon", "AMZN", ""), ("Microsoft", "MSFT", ""),
       ("Alphabet", "GOOGL", "alphabet|google"), ("Meta", "META", ""), ("AMD", "AMD", ""), ("Intel", "INTC", ""), ("Palantir", "PLTR", ""), ("Coinbase", "COIN", ""), ("Netflix", "NFLX", ""),
-      ("Boeing", "BA", ""), ("Pfizer", "PFE", ""), ("Exxon", "XOM", "exxon ?mobil|exxon"), ("Lockheed", "LMT", ""), ("Disney", "DIS", ""), ("PayPal", "PYPL", "")]]
+      ("Boeing", "BA", ""), ("Pfizer", "PFE", ""), ("Exxon", "XOM", "exxon ?mobil|exxon"), ("Lockheed", "LMT", ""), ("Disney", "DIS", ""), ("PayPal", "PYPL", ""), ("Strategy", "MSTR", "microstrategy|mstr|strategy \\(|saylor"), ("Robinhood", "HOOD", ""), ("Super Micro", "SMCI", "super ?micro|smci"), ("GameStop", "GME", "")]]
 M += [(n, s, "Aktien Deutschland", k or n.lower()) for n, s, k in [("SAP", "SAP.DE", ""), ("Siemens", "SIE.DE", ""), ("Allianz", "ALV.DE", ""), ("Rheinmetall", "RHM.DE", ""),
       ("Telekom", "DTE.DE", "deutsche telekom"), ("BMW", "BMW.DE", ""), ("Volkswagen", "VOW3.DE", "volkswagen|vw"), ("Mercedes", "MBG.DE", ""), ("Airbus", "AIR.DE", ""), ("Infineon", "IFX.DE", "")]]
 FEED = os.environ.get("RADAR_YNEWS", "https://feeds.finance.yahoo.com/rss/2.0/headline")
