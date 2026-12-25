@@ -1,0 +1,28 @@
+Traceback (most recent call last):
+  File "/home/runner/work/marktwache/marktwache/knn.py", line 14, in <module>
+    raw = list(ex.map(lambda c: prep(binance(c + "USDT", "5m", 300000, (TEST + LIB + 3) * DAY)), COINS))
+  File "/usr/lib/python3.14/concurrent/futures/_base.py", line 639, in result_iterator
+    yield _result_or_cancel(fs.pop())
+          ~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "/usr/lib/python3.14/concurrent/futures/_base.py", line 311, in _result_or_cancel
+    return fut.result(timeout)
+           ~~~~~~~~~~^^^^^^^^^
+  File "/usr/lib/python3.14/concurrent/futures/_base.py", line 450, in result
+    return self.__get_result()
+           ~~~~~~~~~~~~~~~~~^^
+  File "/usr/lib/python3.14/concurrent/futures/_base.py", line 395, in __get_result
+    raise self._exception
+  File "/usr/lib/python3.14/concurrent/futures/thread.py", line 86, in run
+    result = ctx.run(self.task)
+  File "/usr/lib/python3.14/concurrent/futures/thread.py", line 73, in run
+    return fn(*args, **kwargs)
+  File "/home/runner/work/marktwache/marktwache/knn.py", line 14, in <lambda>
+    raw = list(ex.map(lambda c: prep(binance(c + "USDT", "5m", 300000, (TEST + LIB + 3) * DAY)), COINS))
+                                ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/marktwache/marktwache/knn.py", line 11, in prep
+    X = np.stack([lag(r / sd, i) for i in range(6)], 1); y = np.full(len(lr), np.nan); y[:-H] = lr[H:] - lr[:-H]
+                  ~~~^^^^^^^^^^^
+  File "/home/runner/work/marktwache/marktwache/forschung.py", line 26, in lag
+    y = np.full(len(x), np.nan); y[n:] = x[:-n]; return y
+                                 ~^^^^
+ValueError: could not broadcast input array from shape (0,) into shape (75743,)
