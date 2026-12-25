@@ -27,10 +27,12 @@ def quote(sym):
     meta, off = r["meta"], r["meta"].get("gmtoffset", 0)
     now, t = float(meta["regularMarketPrice"]), int(meta["regularMarketTime"])
     dy = lambda x: datetime.fromtimestamp(x + off, timezone.utc).date()
-    past = [p for x, p in zip(r["timestamp"], r["indicators"]["quote"][0]["close"]) if p and dy(x) < dy(t)]
+    q = r["indicators"]["quote"][0]
+    k = [[a, b, c, p] for a, b, c, p in zip(q["open"], q["high"], q["low"], q["close"]) if a and b and c and p]
+    past = [p for x, p in zip(r["timestamp"], q["close"]) if p and dy(x) < dy(t)]
     if len(past) < 25 or now <= 0:
         raise ValueError("zu wenig Kurse")
-    return past, now, t, meta.get("currency", "")
+    return past, now, t, meta.get("currency", ""), k[-40:]
 
 
 def headlines(sym, key, now):
@@ -85,7 +87,7 @@ def main():
     out, err, nerr = [], {}, 0
     for n, sym, art, key in M:
         try:
-            past, p, t, cur = quote(sym)
+            past, p, t, cur, k = quote(sym)
         except Exception as ex:
             err[n] = str(ex) if isinstance(ex, ValueError) else why(ex)
             if sym in prev:
@@ -101,7 +103,7 @@ def main():
         r5 = lambda x: float(f"{x:.6g}")
         r = rate(past, p, art == "Krypto", news)
         r["lo"], r["hi"] = r5(r["lo"]), r5(r["hi"])
-        out.append({"n": n, "sym": sym, "art": art, "w": cur, "p": r5(p), "t": t, **r, "news": news, "c": [r5(x) for x in past[-30:]] + [r5(p)]})
+        out.append({"n": n, "sym": sym, "art": art, "w": cur, "p": r5(p), "t": t, **r, "news": news, "k": [[r5(x) for x in y] for y in k], "c": [r5(x) for x in past[-30:]] + [r5(p)]})
         time.sleep(.15)
     if not out or len(err) == len(M):
         print("keine Kurse", err)
