@@ -1,316 +1,114 @@
 <!DOCTYPE html>
-<html lang="de"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="color-scheme" content="dark"><title>Marktwache</title>
-<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#1a0f1f"><style>
-#sig{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:10px;margin-top:12px}#sig>div{background:var(--pan);border-radius:14px;padding:12px 14px}
-#sig .g{position:relative;margin:8px 0}#sig svg{width:100%;height:92px;display:block}#sig .g b{position:absolute;left:0;top:0;background:var(--bg);border-radius:8px;padding:3px 10px;font-size:17px}
-#sig p{font-size:15px;margin:4px 0}#sigf button{border-radius:99px;font-size:15px}#sigf .on{background:var(--acc);color:#35101a}
-#news a{color:var(--ink)}#stats .row{padding:4px 0}
-:root{color-scheme:dark;--bg:#1a0f1f;--pan:#261830;--line:#443150;--ink:#fff;--mut:#c3b2ce;--up:#7fe0b8;--down:#ff8fa3;--acc:#ffd9e0}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,Roboto,sans-serif;overflow-x:clip;padding-bottom:104px}
-main,header{max-width:1100px;margin:auto;padding:0 16px}
-h1{font-size:19px;margin:0;font-weight:600}h2{font-size:20px;margin:32px 0 10px;font-weight:600}
-p{margin:6px 0;max-width:68ch}.mut{color:var(--mut);font-size:14px}.up{color:var(--up)}.down{color:var(--down)}
-button,select,input{font:inherit;color:inherit;background:var(--pan);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:8px 14px}
-button{cursor:pointer}:focus-visible{outline:3px solid var(--acc);outline-offset:2px}button:disabled{opacity:.5}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-header{display:flex;justify-content:space-between;align-items:center;padding-top:16px}
-#state{font-size:14px;padding:4px 12px;border-radius:99px;background:var(--pan)}#state.on{background:var(--up);color:#10261d}
-#eq{font-size:clamp(46px,14vw,84px);font-weight:300;line-height:1.05;letter-spacing:-.03em;margin-top:18px}
-.vs{display:flex;flex-wrap:wrap;gap:4px 22px;font-size:15px}
-svg.c{width:100%;height:190px;display:block;margin-top:10px}
-#msg{display:none;background:#5a2036;border-radius:12px;padding:12px 14px;margin-top:14px}#msg.show{display:block}
-.ag{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
-.ag div{background:var(--pan);border-radius:12px;padding:10px 12px;border:1px solid transparent}.ag .now{border-color:var(--acc)}
-.ag b,.ag span{display:block}.ag span{font-size:14px;color:var(--mut)}
-.coins{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:8px}
-.coins>div{background:var(--pan);border-radius:12px;padding:10px 12px}
-.coins svg{width:100%;height:42px;display:block}.row{display:flex;justify-content:space-between;gap:8px}
-.it{padding:10px 0;border-bottom:1px solid var(--line)}
-.f{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}.f label{font-size:14px;color:var(--mut)}.f input,.f select{width:100%;font-size:16px;color:#fff}
-.b{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-#bar{position:fixed;inset:auto 0 0 0;background:var(--bg);border-top:1px solid var(--line);padding:12px 16px calc(12px + env(safe-area-inset-bottom))}
-#go{display:block;width:100%;max-width:1068px;margin:auto;min-height:56px;font-size:18px;font-weight:600;background:var(--up);color:#10261d;border:0}#go.on{background:var(--down);color:#35101a}
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark"><meta name="theme-color" content="#1a0f1f">
+<title>Marktwache</title><link rel="manifest" href="manifest.json"><link rel="icon" href="icon.png">
+<style>
+:root{color-scheme:dark;--bg:#1a0f1f;--pan:#281a33;--line:#443150;--ink:#fff;--mut:#c3b2ce;--up:#7fe0b8;--down:#ff8fa3;--acc:#ffd9e0}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,Roboto,sans-serif;padding-bottom:84px;overflow-x:clip}
+main,header{max-width:980px;margin:auto;padding:0 12px}header{display:flex;justify-content:space-between;align-items:center;padding-top:14px}h1{font-size:19px;margin:0}
+h2{font-size:17px;margin:20px 0 8px}p{margin:6px 0}.mut{color:var(--mut);font-size:14px}.up{color:var(--up)}.down{color:var(--down)}
+button,input{font:inherit;color:inherit;background:var(--pan);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:8px 14px}button{cursor:pointer}:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+a{color:var(--acc)}[hidden]{display:none!important}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:10px 0 2px;scrollbar-width:none}.chips button{flex:none;border-radius:99px;font-size:14px}.chips .on{background:var(--acc);color:#35101a}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(106px,1fr));gap:7px}
+.t{display:block;text-align:left;padding:8px 9px;border-radius:12px;border-color:transparent;font-size:13px;line-height:1.35}.t b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.t svg{display:block;width:100%;height:26px;margin:4px 0}.t span{display:block;white-space:nowrap}
+.pill{display:inline-block!important;border-radius:6px;padding:1px 7px;font-weight:600;font-size:13px;background:#3b2a49;color:var(--mut)}.pill.k{background:var(--up);color:#10261d}.pill.v{background:var(--down);color:#35101a}
+.row{display:flex;justify-content:space-between;gap:10px}.it{padding:10px 0;border-bottom:1px solid var(--line)}.big{font-size:44px;font-weight:300;line-height:1.1;letter-spacing:-.02em}
+nav{position:fixed;inset:auto 0 0 0;display:flex;background:var(--pan);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}nav button{flex:1;border:0;border-radius:0;background:none;min-height:58px;color:var(--mut);padding:4px}nav .on{color:#fff;font-weight:600;box-shadow:inset 0 3px var(--acc)}
+dialog{border:0;padding:16px;background:var(--bg);color:var(--ink);width:min(560px,100%);max-width:none;max-height:92vh;margin:auto auto 0;border-radius:18px 18px 0 0;overflow-y:auto}dialog::backdrop{background:#000a}
+#d-c{width:100%;height:158px;display:block;margin:8px 0}.buy{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.buy input{grid-column:1/-1;font-size:18px}.buy button{font-weight:600}.buy .k{background:var(--up);color:#10261d}.buy .v{background:var(--down);color:#35101a}button:disabled{opacity:.4}
+.box{background:var(--pan);border-radius:12px;padding:10px 12px;margin:10px 0}
 </style></head><body>
-<header><h1>Marktwache</h1><span id="state">Aus</span></header>
+<header><h1>Marktwache</h1><span class="mut" id="cash"></span></header>
 <main>
-<div id="msg" role="alert"></div>
-<h2>Märkte im Überblick</h2><p id="sigsum" class="mut">Lädt …</p><div class="b" id="sigf"></div><div id="sig"></div>
-<h2>Meldungen</h2><p class="mut" id="newsinfo">Erscheinen hier, sobald der Radar eingerichtet ist.</p><div id="stats"></div><div id="news"></div>
-<h2>Spielgeld-Konto</h2><p class="mut">Hier handelt die App zur Probe mit erfundenem Geld, solange sie offen und gestartet ist.</p>
-<div id="eq">–</div>
-<div class="vs"><span id="pl"></span><span id="bench"></span><span id="mood" class="mut"></span></div>
-<svg class="c" id="chart" role="img" aria-label="Verlauf des Spielgeld-Kontos"></svg>
-<p class="mut" id="tick">Noch keine Prüfung. Tippe unten auf „Spielgeld-Handel starten“.</p>
-
-
-<h2>Agenten</h2><div class="ag" id="agents"></div>
-<h2>Offene Positionen</h2><div id="pos"></div>
-<h2>Beobachtete Märkte</h2><div class="coins" id="coins"></div>
-
-<h2>Regel-Labor</h2>
-<p class="mut">Testet 24 Regel-Varianten an den letzten 90 Tagen, mit Kosten und deinem Hebel. Die ersten 60 % dienen zum Aussuchen, die letzten 40 % als Prüfung. Nur das Prüfungsergebnis zählt. Dauert etwa eine Minute.</p>
-<div class="b"><button id="lab">Labor starten</button></div><div id="labout"></div>
-
-<h2>Abgeschlossene Trades</h2><div id="trades"></div>
-<h2>Protokoll</h2><div id="log" class="mut"></div>
-
-<h2>Einstellungen</h2>
-<div class="f">
-<label>Startkapital in Dollar<input id="s-start" type="number" min="50" step="50"></label>
-<label>Risiko pro Trade in %<input id="s-risk" type="number" min="0.1" max="5" step="0.1"></label>
-<label>Höchster Hebel<select id="s-lev"><option value="1">ohne</option><option value="2">2-fach</option><option value="3">3-fach</option><option value="5">5-fach</option></select></label>
-<label>Tagesstopp bei Verlust in %<input id="s-day" type="number" min="1" max="50" step="0.5"></label>
-<label>Notbremse bei Rückgang in %<input id="s-max" type="number" min="5" max="90" step="1"></label>
-<label>Gebühr je Kauf und Verkauf in %<input id="s-fee" type="number" min="0" max="2" step="0.01"></label>
-<label>Handelsstil<select id="s-dt"><option value="1">Daytrading, abends alles zu</option><option value="0">Über Nacht erlaubt</option></select></label>
-<label>Regel<select id="s-rule"><option value="brk">Ausbruch</option><option value="dip">Rücksetzer im Trend</option><option value="rev">Zurück zum Mittelwert</option></select></label>
-<label>Kerzenlänge<select id="s-int"><option value="15m">15 Minuten</option><option value="1h">1 Stunde</option></select></label>
-<label>Stop-Abstand in Schwankungsbreiten<input id="s-sl" type="number" min="0.5" max="6" step="0.5"></label>
-<label>Ziel als Vielfaches vom Stop<input id="s-rr" type="number" min="0.5" max="6" step="0.5"></label>
-</div>
-<div class="b"><button id="save">Sicherung speichern</button><button id="load">Sicherung laden</button><button id="reset">Alles zurücksetzen</button><input id="file" type="file" accept=".json,application/json" hidden></div>
-<p class="mut" id="hint">Startkapital gilt erst nach dem Zurücksetzen. Bei Krypto ist der Hebel immer höchstens 2-fach, wie bei CFDs für Privatkunden in der EU.</p>
-<p class="mut">Nur Simulation: Die App hat keinen Zugang zu einem Börsenkonto und kann kein echtes Geld bewegen. Kurse: Binance. Stimmung: alternative.me. Keine Anlageberatung.</p>
+<p id="msg" class="box down" role="alert" hidden></p>
+<section id="v-m"><div class="chips" id="chips"></div><p class="mut" id="st">Lädt …</p><div id="grid"></div></section>
+<section id="v-d" hidden><p class="mut" style="margin-top:16px">Spielgeld-Depot</p><div class="big" id="sum"></div><p id="pl"></p><h2>Bestand</h2><div id="hold"></div><h2>Letzte Käufe und Verkäufe</h2><div id="tr"></div>
+<p><button id="reset">Depot auf 1.000 € zurücksetzen</button></p></section>
+<section id="v-n" hidden><h2>Radar: Übernahmen, Investoren, Zulassungen</h2><p class="mut" id="ni"></p><div id="rad"></div><h2>Schlagzeilen zu deinen Märkten</h2><div id="news"></div></section>
+<section id="v-i" hidden>
+<h2>Wie gut sind die Einschätzungen?</h2><div id="bil"></div>
+<h2>Woher kommen die Daten?</h2>
+<p>Ein kleines Programm in deinem GitHub-Projekt holt mehrmals pro Stunde Kurse von Yahoo Finance und Meldungen von PR Newswire, CNBC und Cointelegraph. Schlagzeilen je Markt kommen etwa stündlich von Yahoo. Geplant ist alle 10 Minuten, GitHub startet es aber oft später, teils erst nach 40 Minuten. Oben unter Märkte steht immer der genaue Stand.</p>
+<p>Krypto-Kurse lädt die App zusätzlich alle 15 Sekunden direkt von Binance, solange sie offen ist.</p>
+<p><b>Token:</b> Weder App noch GitHub-Programm nutzen eine KI. Es kostet dich nichts, sie laufen zu lassen.</p>
+<h2>Wie entsteht Kaufen oder Verkaufen?</h2>
+<p>Je einen Punkt plus oder minus gibt es für den letzten Monat, die letzte Woche und die Nachrichten der letzten 3 Tage. Nach einem extremen Tagessprung gibt es einen Punkt dagegen. Ab +2 steht dort Kaufen, ab −2 Verkaufen, sonst Abwarten.</p>
+<p>Nachrichten werden nur an Stichwörtern erkannt. Ironie, Zusammenhänge oder Wichtigkeit versteht das Programm nicht.</p>
+<p>Der Ausblick für 1 Woche zeigt die übliche Schwankung um den heutigen Kurs. In etwa 8 von 10 Fällen sollte der Kurs darin landen. Die Richtung sagt er nicht voraus.</p>
+<p class="mut">Alles hier ist Spielgeld und keine Anlageberatung.</p><p><a href="trader.html">Alter Auto-Trader und Regel-Labor</a></p></section>
 </main>
-<div id="bar"><button id="go">Spielgeld-Handel starten</button></div>
+<nav id="nav"><button data-v="m" class="on">Märkte</button><button data-v="d">Depot</button><button data-v="n">Meldungen</button><button data-v="i">Info</button></nav>
+<dialog id="dlg" aria-labelledby="d-n"><div class="row"><h2 id="d-n" style="margin:0;font-size:21px"></h2><button id="d-x">Schließen</button></div>
+<div class="row"><span id="d-p" style="font-size:26px"></span><span id="d-s"></span></div><p class="mut" id="d-t"></p><svg id="d-c" role="img" aria-label="Kurs der letzten 30 Tage und Schwankungsspanne für 1 Woche"></svg>
+<div class="box"><b>Ausblick 1 Woche</b><p id="d-o"></p></div><div class="box"><b>Warum?</b><div id="d-w"></div></div>
+<div class="box"><b>Spielgeld einsetzen</b><p class="mut" id="d-h"></p><div class="buy"><input id="amt" type="number" inputmode="decimal" min="1" step="any" aria-label="Betrag in Euro"><button class="k" id="b-k">Kaufen</button><button class="v" id="b-v">Alles verkaufen</button></div><p class="mut" id="d-m" role="status"></p></div>
+<b>Nachrichten</b><div id="d-news"></div></dialog>
 <script>
 {
-const $=i=>document.getElementById(i), KEY='marktwache2';
-// src: s = Spotmarkt, f = Terminmarkt (Aktien; nicht überall abrufbar)
-const MK=[...['BTC','ETH','SOL','XRP','BNB','ADA','DOGE','LINK','AVAX','LTC','DOT','BCH'].map(c=>({c,n:c,src:'s',cap:2})),
-  {c:'PAXG',n:'Gold',src:'s',cap:20},{c:'EUR',n:'Euro',src:'s',cap:30},
-  ...[['TSLA','Tesla'],['NVDA','Nvidia'],['AAPL','Apple'],['AMZN','Amazon'],['COIN','Coinbase'],['PLTR','Palantir']].map(([c,n])=>({c,n,src:'f',cap:5}))];
-const M=Object.fromEntries(MK.map(m=>[m.c,m]));
-const MS={'1m':6e4,'15m':9e5,'1h':36e5}, SLIP=.0005, NIGHT=.0003, MAXPOS=5, POLL=30000, FROM=8, TO=21, END=22;
-const RULE={brk:'Ausbruch',dip:'Rücksetzer im Trend',rev:'Zurück zum Mittelwert'};
-const AG=[['scout','Späher'],['depth','Tiefe'],['target','Ziel'],['sizer','Größe'],['trader','Händler'],['guard','Wächter']];
+const $=i=>document.getElementById(i),KEY='marktwache-depot1',FEE=.0025;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const nf=(x,d=2)=>x.toLocaleString('de-DE',{minimumFractionDigits:d,maximumFractionDigits:d});
-const usd=x=>(x<0?'−':'')+nf(Math.abs(x))+' $', sgn=x=>(x>=0?'+':'−')+nf(Math.abs(x))+' $';
-const pct=x=>(x>=0?'+':'−')+nf(Math.abs(x)*100)+' %', cls=x=>x>=0?'up':'down';
-const price=x=>nf(x,x>=1000?0:x>=10?2:x>=.1?4:6)+' $';
-const when=t=>new Date(t).toLocaleString('de-DE',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
-const day=()=>new Date().toLocaleDateString('de-DE'), nm=c=>M[c]?.n||c, side=d=>d>0?'Kauf':'Short';
-const DEF={start:1000,risk:1,lev:'3',day:3,max:20,fee:.05,dt:'1',rule:'brk',int:'15m',sl:2.5,rr:1.5};
-const fresh=set=>{const s={...DEF,...set};return{v:2,set:s,base:s.start,bal:s.start,peak:s.start,pos:[],trades:[],hist:[],log:[],seen:{},bench:null,dayKey:'',dayEq:0}};
-let S=fresh({}),stored=true,on=false,busy=false,timer=null,lock=null,mk={},ag={},run=0,dead={};
-try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&x.v===2)S=x}catch(e){stored=false}
-const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));stored=true}catch(e){stored=false}};
-const log=t=>{S.log.unshift({t:Date.now(),m:t});S.log.length=Math.min(S.log.length,60)};
-const msg=t=>{$('msg').textContent=t||'';$('msg').className=t?'show':''};
+const eur=x=>(x<0?'−':'')+nf(Math.abs(x))+' €',pct=(x,d=1)=>(x>=0?'+':'−')+nf(Math.abs(x)*100,d)+'\u00a0%',cls=x=>x>=0?'up':'down';
+const px=(x,w)=>nf(x,x>=1000?0:x>=10?2:x>=1?3:4)+' '+({USD:'$',EUR:'€'}[w]||w);
+const when=t=>new Date(t*1000).toLocaleString('de-DE',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+const pill=s=>`<span class="pill ${s==='Kaufen'?'k':s==='Verkaufen'?'v':''}">${esc(s)}</span>`;
+const link=(u,t)=>/^https?:\/\//.test(u||'')?`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>`:esc(t);
+const fresh=()=>({v:1,cash:1000,pos:{},tr:[]});let D=fresh(),mk=null,rad=null,filt='Alle',cur=null,ok=true;
+try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&x.v===1)D=x}catch(e){ok=false}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){ok=false}};
+const msg=t=>{$('msg').textContent=t;$('msg').hidden=!t};
+const base=location.hostname.endsWith('.github.io')?'https://raw.githubusercontent.com/'+location.hostname.split('.')[0]+'/'+location.pathname.split('/')[1]+'/daten/':'data/';
+const get=async u=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),12000);try{const r=await fetch(u,{signal:c.signal});if(!r.ok)throw Error('HTTP '+r.status);return await r.json()}finally{clearTimeout(t)}};
+const by=s=>mk?.m.find(m=>m.sym===s),toEur=(m,p=m.p)=>m.w==='EUR'?p:p/mk.fx,val=s=>{const p=D.pos[s],m=by(s);return m?p.q*toEur(m)*(1-FEE):p.last??p.cost};
+const open=m=>m.art==='Krypto'||Date.now()/1000-m.t<2700;
+const spark=(c,h=26)=>{const lo=Math.min(...c),hi=Math.max(...c);return`<svg viewBox="0 0 100 ${h}" preserveAspectRatio="none" aria-hidden="true"><polyline fill="none" vector-effect="non-scaling-stroke" stroke-width="1.8" stroke="${c[c.length-1]>=c[0]?'#7fe0b8':'#ff8fa3'}" points="${c.map((v,i)=>(i/(c.length-1)*100).toFixed(1)+','+(h-2-(v-lo)/((hi-lo)||1)*(h-4)).toFixed(1)).join(' ')}"/></svg>`};
 
-// ---- Kursdaten
-let mode='';
-const get=async(url,q)=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),12000);
-  try{const r=await fetch(url+'?'+new URLSearchParams(q),{signal:c.signal});if(!r.ok)throw Error('HTTP '+r.status);return await r.json()}finally{clearTimeout(t)}};
-let ws=null,wid=0;const wait={};
-const sock=()=>ws||(ws=new Promise((ok,no)=>{const w=new WebSocket('wss://ws-api.binance.com:443/ws-api/v3'),t=setTimeout(()=>{w.close();no(Error('Zeitüberschreitung'))},12000);
-  w.onopen=()=>{clearTimeout(t);ok(w)};
-  w.onclose=w.onerror=()=>{ws=null;no(Error('Keine Verbindung'));for(const k in wait){wait[k].no(Error('Verbindung getrennt'));delete wait[k]}};
-  w.onmessage=e=>{const d=JSON.parse(e.data),p=wait[d.id];if(!p)return;delete wait[d.id];d.status===200?p.ok(d.result):p.no(Error(d.error?.msg||'Fehler'))}}));
-const viaWs=async(p,q)=>{const w=await sock(),id=String(++wid);return new Promise((ok,no)=>{wait[id]={ok,no};setTimeout(()=>{if(wait[id]){delete wait[id];no(Error('Zeitüberschreitung'))}},12000);w.send(JSON.stringify({id,method:p,params:q}))})};
-const api=async(c,p,q)=>{q={symbol:c+'USDT',...q};
-  if(M[c].src==='f')return get('https://fapi.binance.com/fapi/v1/'+p,q);
-  if(mode==='ws')return viaWs(p,q);
-  try{const r=await get('https://data-api.binance.vision/api/v3/'+p,q);mode='rest';return r}catch(e){if(mode==='rest')throw e;const r=await viaWs(p,q);mode='ws';return r}};
-const klines=async(c,interval,limit,startTime)=>{const q={interval,limit};if(startTime)q.startTime=startTime;
-  return (await api(c,'klines',q)).map(k=>({t:k[0],o:+k[1],h:+k[2],l:+k[3],c:+k[4],v:+k[5]}))};
-// Aktien dürfen fehlen, die übrigen Märkte nicht
-const each=async fn=>{const out={};await Promise.all(MK.map(async m=>{if(dead[m.c]>Date.now())return;
-  try{const r=await fn(m.c);if(!r.length)throw Error('leer');out[m.c]=r}catch(e){if(m.src==='s')throw e;dead[m.c]=Date.now()+36e5}}));return out};
+async function load(){try{const d=await get(base+'markt.json?t='+Math.floor(Date.now()/6e4));if(!mk||d.stand>=mk.stand)mk=d;msg('');live()}catch(e){msg('Daten nicht abrufbar ('+e.message+'). Prüfe das Internet.')}
+  try{rad=await get(base+'meldungen.json?t='+Math.floor(Date.now()/6e4))}catch(e){}draw()}
+async function live(){if(!mk||document.hidden)return;const C=mk.m.filter(m=>m.art==='Krypto');
+  try{const r=await get('https://data-api.binance.vision/api/v3/ticker/price?symbols='+encodeURIComponent(JSON.stringify(C.map(m=>m.sym.replace('-USD','USDT')))));
+    for(const x of r){const m=C.find(m=>m.sym.replace('-USD','USDT')===x.symbol),p=+x.price;if(m&&p>0){const o=m.o??=m.p/(1+m.d);m.p=p;m.d=p/o-1;m.t=Date.now()/1000;m.c[m.c.length-1]=p}}draw()}catch(e){}}
 
-// ---- Regeln: liefert je Kerze +1 (steigend), −1 (fallend) oder 0
-const ema=(k,n)=>{let a=k[0].c;return k.map(x=>a+=(x.c-a)*2/(n+1))};
-const ind=k=>{const e20=ema(k,20),e50=ema(k,50),e200=ema(k,200),atr=[],rsi=[];let g=0,l=0,A=0;
-  k.forEach((x,i)=>{const p=i?k[i-1].c:x.o,d=x.c-p,tr=Math.max(x.h,p)-Math.min(x.l,p);
-    A=i?A+(tr-A)/Math.min(14,i+1):tr;atr.push(A);g+=(Math.max(d,0)-g)/14;l+=(Math.max(-d,0)-l)/14;rsi.push(g+l?100*g/(g+l):50)});
-  return{e20,e50,e200,atr,rsi}};
-const sigAt=(k,I,i,rule)=>{const c=k[i].c;
-  if(rule==='dip')return I.e50[i]>I.e200[i]&&I.rsi[i]<35?1:I.e50[i]<I.e200[i]&&I.rsi[i]>65?-1:0;
-  let m=0,q=0,hi=0,lo=1/0,v=0;
-  for(let j=i-20;j<i;j++){const x=k[j];m+=x.c/20;q+=x.c*x.c/20;if(x.h>hi)hi=x.h;if(x.l<lo)lo=x.l;v+=x.v/20}
-  if(rule==='rev'){const sd=Math.sqrt(Math.max(0,q-m*m));return c<m-2.5*sd?1:c>m+2.5*sd?-1:0}
-  return k[i].v>v*1.2?(I.e20[i]>I.e50[i]&&c>hi?1:I.e20[i]<I.e50[i]&&c<lo?-1:0):0};
-const levOf=(c,set)=>Math.min(+set.lev,M[c].cap);
-// free: noch nicht gebundenes Kapital. Größe folgt dem Risiko, der Hebel ist nur die Obergrenze
-const size=(eq,free,c,entry,dist,set)=>{const L=levOf(c,set),unit=dist+entry*(2*set.fee/100+SLIP);
-  return Math.max(0,Math.min(eq*set.risk/100/unit,eq*.35*L/entry,free*.95*L/entry))};
-const exitOf=(p,x)=>{const d=p.d;
-  if(d>0?x.l<=p.stop:x.h>=p.stop)return{px:(d>0?Math.min(p.stop,x.o):Math.max(p.stop,x.o))*(1-d*SLIP),why:'Stop'};
-  if(d>0?x.h>=p.target:x.l<=p.target)return{px:p.target*(1-d*SLIP),why:'Ziel erreicht'};
-  return null};
-const night=(p,t)=>p.qty*p.entry*NIGHT*Math.max(0,Math.floor((t-p.t)/864e5));
-const gain=(p,px,t,fee)=>p.d*p.qty*(px-p.entry)-p.qty*(px+p.entry)*fee/100-night(p,t);
-const endOf=t=>{const d=new Date(t);d.setHours(END,0,0,0);return +d};
+function draw(){if(!mk)return;
+  const kinds=['Alle',...new Set(mk.m.map(m=>m.art))],late=Date.now()/1000-mk.stand;
+  $('chips').innerHTML=[...kinds,'Kaufen','Verkaufen'].map(k=>`<button data-k="${esc(k)}" class="${k===filt?'on':''}">${esc(k==='Kaufen'||k==='Verkaufen'?'Signal: '+k:k)}</button>`).join('');
+  $('st').textContent='Stand '+when(mk.stand)+(late>5400?'. Achtung, seit über 90 Minuten keine neuen Daten.':', Krypto live. Tippe auf eine Kachel.');
+  $('grid').innerHTML=kinds.slice(1).map(k=>{const L=mk.m.filter(m=>m.art===k&&(filt==='Alle'||filt===k||filt===m.sig));if(!L.length)return'';
+    return`<h2>${esc(k)}${L.some(open)?'':' <span class="mut">Börse zu</span>'}</h2><div class="grid">`+L.map(m=>`<button class="t" data-s="${esc(m.sym)}"><b>${esc(m.n)}</b><span>${px(m.p,m.w)}</span><span class="${cls(m.d)}">${pct(m.d)}</span>${spark(m.c)}${pill(m.sig)}</button>`).join('')+'</div>'}).join('')||'<p>Gerade kein Markt mit diesem Signal.</p>';
+  const S=Object.keys(D.pos),tot=D.cash+S.reduce((a,s)=>a+val(s),0),g=tot-1000;
+  for(const s of S)if(by(s))D.pos[s].last=val(s);
+  $('cash').textContent='Depot '+eur(tot);$('sum').textContent=eur(tot);$('pl').innerHTML=`<b class="${cls(g)}">${pct(g/1000,2)}</b> seit Start, ${eur(D.cash)} noch frei`;
+  $('hold').innerHTML=S.map(s=>{const p=D.pos[s],m=by(s),v=val(s),x=v-p.cost;return`<button class="t" style="width:100%;margin-bottom:7px" data-s="${esc(s)}"><div class="row"><b>${esc(m?.n||s)}</b>${m?pill(m.sig):''}</div><div class="row"><span>Eingesetzt ${eur(p.cost)}</span><span>Jetzt ${eur(v)} <b class="${cls(x)}" style="display:inline">${pct(x/p.cost)}</b></span></div></button>`}).join('')||'<p class="mut">Noch nichts gekauft. Tippe unter Märkte auf eine Kachel.</p>';
+  $('tr').innerHTML=D.tr.slice(0,30).map(t=>`<div class="it row"><span>${esc(t.a)} ${esc(t.n)}<br><span class="mut">${when(t.t)}, Signal war ${esc(t.sig)}</span></span><span>${eur(t.e)}${t.g==null?'':`<br><b class="${cls(t.g)}">${t.g>=0?'+':''}${eur(t.g)}</b>`}</span></div>`).join('')||'<p class="mut">Noch keine.</p>';
+  const N=[],seen=new Set();for(const m of mk.m)for(const n of m.news)if(!seen.has(n.x)){seen.add(n.x);N.push({...n,m:m.n})}
+  $('news').innerHTML=N.sort((a,b)=>b.t-a.t).slice(0,40).map(n=>item(n,n.m)).join('')||'<p class="mut">Keine.</p>';
+  if(rad){const bad=Object.entries(rad.status||{}).filter(([,v])=>!/gelesen/.test(v)).map(([k])=>k),R=rad.meldungen.filter(m=>m.sym);$('ni').textContent='Zu diesen Meldungen bekommst du einen Push.'+(bad.length?' Gerade nicht erreichbar: '+bad.join(', ')+'.':'');
+    $('rad').innerHTML=R.slice(0,15).map(m=>`<div class="it"><b>${esc(m.sym)}: ${esc(m.name)}</b><br>${link(m.link,m.titel)}<br><span class="mut">${when(m.pub)}${m.d1!=null?', nach 1 Tag '+pct(m.d1):''}</span></div>`).join('')||'<p class="mut">Noch keine passende Meldung.</p>'}
+  const B=mk.bilanz,n=Object.values(B).reduce((a,x)=>a+x[0],0);
+  $('bil').innerHTML=n?`<p class="mut">Kurs 7 Tage nach der Einschätzung, verglichen mit dem Schnitt aller Märkte.</p>`+Object.entries(B).map(([k,[c,a]])=>`<div class="row it"><span>${pill(k)} <span class="mut">${c} Fälle</span></span><b class="${a==null?'':cls(a)}">${a==null?'–':pct(a,2)}</b></div>`).join('')+`<p>In der Schwankungsspanne gelandet: ${mk.spanne[1]==null?'–':nf(mk.spanne[1]*100,0)+' %'} (Ziel etwa 80 %).</p>`:`<p>Noch unbekannt. Seit ${when(mk.seit)} wird täglich jede Einschätzung notiert und nach 7 Tagen nachgeprüft. Bis dahin sind Kaufen und Verkaufen <b>unbewiesene Vermutungen</b>.</p>`;
+  if(!ok)msg('Dieser Browser speichert dein Depot nicht. Öffne die App in Chrome.');
+  if(cur&&$('dlg').open)detail()}
+const item=(n,who)=>`<div class="it"><span class="mut">${who?esc(who)+', ':''}${when(n.t)} ${n.s>0?'<b class="up">eher gut</b>':n.s<0?'<b class="down">eher schlecht</b>':''}</span><br>${link(n.l,n.x)}</div>`;
 
-const last=c=>mk[c]?.last||0, live=p=>last(p.c)||p.last||p.entry;
-const equity=()=>S.bal+S.pos.reduce((s,p)=>s+gain(p,live(p),Date.now(),S.set.fee),0);
-const close=(p,px,why,t)=>{const g=gain(p,px,t,S.set.fee);S.bal+=g;S.pos=S.pos.filter(x=>x!==p);
-  S.trades.unshift({c:p.c,d:p.d,g,why,t});S.trades.length=Math.min(S.trades.length,300);log(nm(p.c)+' geschlossen ('+why+'): '+sgn(g))};
-const step=(k,t)=>{ag={...ag,now:k,[k]:t};agents()};
-
-async function follow(p){const id=run; // holt auch die Zeit nach, in der die App aus war
-  for(let n=0;n<6;n++){
-    const iv=Date.now()-p.checked<54e6?'1m':'15m',k=await klines(p.c,iv,1000,p.checked);if(id!==run)return;
-    for(const x of k){if(p.until&&x.t>=p.until){close(p,x.o*(1-p.d*SLIP),'Tagesende',x.t);return}
-      const e=exitOf(p,x);if(e){close(p,e.px,e.why,x.t);return}}
-    if(k.length){p.checked=k[k.length-1].t;p.last=k[k.length-1].c;if(mk[p.c])mk[p.c].last=p.last}
-    if(k.length<1000)break}
-  if(p.until&&Date.now()>=p.until)close(p,live(p)*(1-p.d*SLIP),'Tagesende',Date.now())}
-
-async function tick(){
-  if(!on||busy)return;busy=true;const id=run,set=S.set,iv=set.int;
-  try{
-    step('scout','prüft die Märkte');
-    const all=await each(c=>klines(c,iv,500));if(id!==run)return;
-    mk={};for(const c in all){const k=all[c],I=ind(k),i=k.length-2;if(i<60)continue;mk[c]={k,last:k[k.length-1].c,s:sigAt(k,I,i,set.rule),atr:I.atr[i],note:'kein Signal'}}
-    if(!S.bench)S.bench={px:last('BTC'),t:Date.now()};
-    msg('');
-    step('trader',S.pos.length?'prüft offene Positionen':'nichts offen');
-    for(const p of [...S.pos]){await follow(p);if(id!==run)return}
-    let eq=equity();S.peak=Math.max(S.peak,eq);if(S.dayKey!==day()){S.dayKey=day();S.dayEq=eq}
-    const h=new Date().getHours(),halt=eq<S.peak*(1-set.max/100)?'Notbremse':eq<S.dayEq*(1-set.day/100)?'Tagesstopp':+set.dt&&(h<FROM||h>=TO)?'Handelszeit '+FROM+' bis '+TO+' Uhr':'';
-    step('guard',halt||'Tag '+pct(eq/S.dayEq-1));
-    const hits=Object.keys(mk).filter(c=>{const k=mk[c].k,t=k[k.length-1].t;return mk[c].s&&S.seen[c]!==t&&Date.now()-t<MS[iv]*.3});
-    step('scout',hits.length?hits.map(nm).join(', ')+' gefunden':'kein Signal');
-    for(const c of hits){
-      const {k,s:d,atr}=mk[c],t=k[k.length-1].t,n=nm(c);S.seen[c]=t;
-      if(halt){log(n+': Signal übersprungen, '+halt);continue}
-      if(S.pos.some(p=>p.c===c)){log(n+': Signal übersprungen, schon offen');continue}
-      if(S.pos.length>=MAXPOS){log(n+': Signal übersprungen, schon '+MAXPOS+' Positionen');continue}
-      step('depth','prüft '+n);
-      const b=await api(c,'depth',{limit:500});if(id!==run)return;
-      const bid=+b.bids[0][0],ask=+b.asks[0][0];
-      if(ask/bid-1>.001){step('depth',n+' abgelehnt');log(n+': abgelehnt, Spanne zwischen Kauf und Verkauf zu groß');continue}
-      step('depth',n+' in Ordnung');
-      const entry=(d>0?ask:bid)*(1+d*SLIP),dist=set.sl*atr,stop=entry-d*dist,target=entry+d*dist*set.rr;
-      step('target','Stop '+nf(dist/entry*100)+' % entfernt');
-      eq=equity();const free=eq-S.pos.reduce((s,p)=>s+p.qty*p.entry/p.lev,0),qty=size(eq,free,c,entry,dist,set),vol=qty*entry;
-      step('sizer',usd(vol)+' für '+n);
-      if(vol<10){log(n+': übersprungen, kein Kapital frei');continue}
-      const now=Date.now();S.pos.push({c,d,entry,stop,target,qty,lev:levOf(c,set),t:now,checked:(Math.floor(now/6e4)+1)*6e4,until:+set.dt?endOf(now):0});
-      step('trader',n+' eröffnet');log(n+' '+side(d)+' zu '+price(entry)+', Volumen '+usd(vol));
-    }
-    eq=equity();const H=S.hist,n=Date.now(),pt={t:n,e:eq,b:last('BTC')};
-    if(H.length>1&&n-H[H.length-2].t<3e5)H[H.length-1]=pt;else H.push(pt);
-    if(H.length>1500)S.hist=H.filter((_,i)=>i%2===0||i===H.length-1);
-    const miss=MK.filter(m=>!all[m.c]).map(m=>m.n);
-    $('tick').textContent='Letzte Prüfung '+new Date().toLocaleTimeString('de-DE')+', alle 30 Sekunden neu.'+(miss.length?' Nicht abrufbar: '+miss.join(', ')+'.':'');
-  }catch(e){if(id===run)msg('Keine Kursdaten ('+e.message+'). Prüfe das Internet und öffne die Datei in Chrome, nicht in einer Vorschau.')}
-  finally{busy=false;ag.now='';persist();draw();if(on){clearTimeout(timer);timer=setTimeout(tick,id===run?POLL:0)}}
-}
-async function mood(){try{const r=await get('https://api.alternative.me/fng/',{limit:1}),v=+r.data[0].value;
-  $('mood').textContent='Krypto-Stimmung '+v+' von 100, '+(v<25?'große Angst':v<45?'Angst':v<56?'neutral':v<76?'Gier':'große Gier')}catch(e){}}
-const wake=async()=>{try{if(on&&!document.hidden)lock=await navigator.wakeLock.request('screen')}catch(e){}};
-$('go').onclick=()=>{on=!on;run++;clearTimeout(timer);if(on){log('Gestartet');wake();mood();tick()}else{log('Beendet');ag={};lock?.release?.();lock=null;$('tick').textContent='Aus. Offene Positionen werden beim nächsten Start nachgeprüft.'}persist();draw()};
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&on){wake();clearTimeout(timer);tick()}});
-
-// ---- Labor
-const hist=async(c,days)=>{const end=Date.now();let t=end-days*864e5,o=[];
-  for(let n=0;n<20;n++){const k=await klines(c,'15m',1000,Math.floor(t));o.push(...k);if(k.length<1000)break;t=k[999].t+1}
-  return o.slice(0,-1)};
-const hourly=k=>{const o=[];let x;for(const y of k){const t=y.t-y.t%36e5;if(!x||x.t!==t)o.push(x={...y,t});else{x.h=Math.max(x.h,y.h);x.l=Math.min(x.l,y.l);x.c=y.c;x.v+=y.v}}return o};
-const prep=raw=>{const T=raw.BTC.map(x=>x.t),D=T.map(t=>new Date(t));
-  return{T,hr:D.map(d=>d.getHours()),dy:D.map(d=>d.getMonth()*40+d.getDate()),m:Object.keys(raw).map(c=>{const k=raw[c],I=ind(k),at=new Map(k.map((x,j)=>[x.t,j])),sig={};
-    for(const r in RULE)sig[r]=Int8Array.from(k,(_,i)=>i<200?0:sigAt(k,I,i,r));
-    return{c,k,atr:I.atr,sig,ix:Int32Array.from(T,t=>at.get(t)??-1)}})}};
-function sim(P,set,a,b){
-  let bal=set.start,pos=[],n=0,win=0,cost=0,peak=bal,dd=0,eq=bal,dk=-1,de=bal,stopAll=false;const curve=[],btc=P.m.find(m=>m.c==='BTC');
-  for(let q=a;q<b;q++){const t=P.T[q],h=P.hr[q],dt=+set.dt;
-    if(P.dy[q]!==dk){dk=P.dy[q];de=eq}
-    if(eq<peak*(1-set.max/100))stopAll=true;
-    const shut=(p,px)=>{const g=gain(p,px,t,set.fee);bal+=g;n++;if(g>0)win++;cost+=p.qty*(px+p.entry)*(set.fee/100+SLIP)+night(p,t);pos=pos.filter(x=>x!==p)};
-    if(dt&&h>=END)for(const p of [...pos]){const i=p.m.ix[q];shut(p,(i<0?p.lp:p.m.k[i].o)*(1-p.d*SLIP))}
-    if(!stopAll&&eq>=de*(1-set.day/100)&&!(dt&&(h<FROM||h>=TO)))for(const m of P.m){
-      if(pos.length>=MAXPOS)break;const i=m.ix[q];if(i<1)continue;const d=m.sig[set.rule][i-1];if(!d||pos.some(p=>p.m===m))continue;
-      const entry=m.k[i].o*(1+d*SLIP),dist=set.sl*m.atr[i-1],free=eq-pos.reduce((s,p)=>s+p.qty*p.entry/p.lev,0),qty=size(eq,free,m.c,entry,dist,set);
-      if(!(qty*entry>=10))continue;pos.push({c:m.c,m,d,entry,qty,stop:entry-d*dist,target:entry+d*dist*set.rr,lev:levOf(m.c,set),t,lp:entry})}
-    for(const p of [...pos]){const i=p.m.ix[q];if(i<0)continue;const x=p.m.k[i],e=exitOf(p,x);if(e)shut(p,e.px);else p.lp=x.c}
-    eq=bal+pos.reduce((s,p)=>s+gain(p,p.lp,t,set.fee),0);peak=Math.max(peak,eq);dd=Math.max(dd,1-eq/peak);curve.push({t,e:eq,b:btc.k[q].c})}
-  return{r:eq/set.start-1,n,win,cost,dd,curve,stopAll,hold:curve[curve.length-1].b/curve[0].b-1}}
-const pause=()=>new Promise(r=>setTimeout(r));
-$('lab').onclick=async()=>{const B=$('lab'),o=$('labout');B.disabled=true;o.textContent='';
-  try{B.textContent='Lädt 90 Tage Kurse …';
-    const raw=await each(c=>hist(c,90)),h1={};for(const c in raw)h1[c]=hourly(raw[c]);
-    B.textContent='Bereitet vor …';await pause();const P={'15m':prep(raw)};await pause();P['1h']=prep(h1);
-    const base={...S.set},res=[];
-    for(const int of ['15m','1h'])for(const rule in RULE)for(const sl of [1.5,2.5])for(const rr of [1.5,3]){
-      const p=P[int],N=p.T.length,cut=200+Math.floor((N-200)*.6),set={...base,int,rule,sl,rr};
-      const tr=sim(p,set,200,cut),te=sim(p,set,cut,N);res.push({set,tr,te,s:tr.n<15?-9:tr.r-tr.dd/2});
-      B.textContent='Rechnet '+res.length+' von 24 …';await pause()}
-    res.sort((x,y)=>y.s-x.s);const w=res[0],e=w.te,good=res.filter(x=>x.te.r>0).length,c=e.curve,ok=e.r>0&&e.r>e.hold;
-    o.innerHTML=`<p style="font-size:22px">Prüfung: <b class="${cls(e.r)}">${pct(e.r)}</b> mit den Regeln</p><p class="mut">Messlatte: Wer im selben Zeitraum nur Bitcoin gekauft und nichts getan hätte, läge bei ${pct(e.hold)}.</p>
-    <p>${when(c[0].t)} bis ${when(c[c.length-1].t)}: ${e.n} Trades, ${e.win} mit Gewinn. Tiefster Rückgang ${nf(e.dd*100)} %. Handelskosten ${usd(e.cost)}.${e.stopAll?' Die Notbremse hat ausgelöst.':''}</p>
-    <svg class="c" id="labc" role="img" aria-label="Verlauf in der Prüfung"></svg>
-    <p>Ausgesucht: <b>${RULE[w.set.rule]}</b>, ${w.set.int==='1h'?'1 Stunde':'15 Minuten'}, Stop ${nf(w.set.sl,1)}, Ziel ${nf(w.set.rr,1)}. Beim Aussuchen brachte die Variante ${pct(w.tr.r)}.</p>
-    <p>In der Prüfung im Plus: ${good} von 24 Varianten. ${Object.keys(raw).length} Märkte, Hebel höchstens ${esc(base.lev)}-fach.</p>
-    <p class="mut">${ok?'Bestanden, aber nur in diesem Zeitraum. Jetzt mit Spielgeld live weiterprüfen.':e.r>0?'Im Plus, aber schwächer als Bitcoin halten.':'Durchgefallen: Mit echtem Geld wäre das ein Verlust gewesen. Mehr Hebel macht ihn nur größer.'}</p>
-    <div class="b"><button id="take">Diese Regeln mit Spielgeld nutzen</button></div>`;
-    line($('labc'),c,base.start);
-    $('take').onclick=()=>{for(const k of ['int','rule','sl','rr'])S.set[k]=w.set[k];S.seen={};persist();fill();draw();$('take').textContent='Übernommen';$('take').disabled=true};
-  }catch(e){o.textContent='Labor nicht möglich: '+e.message}
-  B.disabled=false;B.textContent='Labor starten'};
-
-// ---- Anzeige
-function line(el,h,start){const W=el.clientWidth||600;if(h.length<2){el.innerHTML='<text x="0" y="100" fill="#c3b2ce" font-size="14">Der Verlauf erscheint nach den ersten Prüfungen.</text>';return}
-  const b0=h[0].b,A=h.map(p=>p.e),B=h.map(p=>start*p.b/b0),hi=Math.max(...A,...B),lo=Math.min(...A,...B),t0=h[0].t,t1=h[h.length-1].t;
-  const y=v=>158-(v-lo)/((hi-lo)||1)*130,path=a=>a.map((v,i)=>(i?'L':'M')+((h[i].t-t0)/((t1-t0)||1)*W).toFixed(1)+' '+y(v).toFixed(1)).join('');
-  el.innerHTML=`<path d="${path(B)}" fill="none" stroke="#8f7aa8" stroke-width="2"/><path d="${path(A)}" fill="none" stroke="#fff" stroke-width="2.5"/>
-  <text x="0" y="16" fill="#c3b2ce" font-size="13">${usd(hi)}</text><text x="0" y="182" font-size="13" fill="#fff">Weiß: Marktwache <tspan fill="#c3b2ce">  Lila: nur Bitcoin gekauft</tspan></text>`}
-const agents=()=>{$('agents').innerHTML=AG.map(([k,n])=>`<div class="${ag.now===k?'now':''}"><b>${n}</b><span>${esc(ag[k]||(on?'wartet':'aus'))}</span></div>`).join('')};
-function draw(){
-  const e=equity(),g=e/S.base-1;$('eq').textContent=usd(e);
-  $('pl').innerHTML=`<b class="${cls(g)}">${pct(g)}</b> seit Start`;
-  const b=S.bench&&last('BTC')?last('BTC')/S.bench.px-1:null;$('bench').innerHTML=b==null?'':`<span class="mut">Zum Vergleich, nur Bitcoin gekauft: ${pct(b)}</span>`;
-  $('state').textContent=on?'Spielgeld läuft':'Spielgeld aus';$('state').className=on?'on':'';$('go').textContent=on?'Spielgeld-Handel stoppen':'Spielgeld-Handel starten';$('go').className=on?'on':'';
-  line($('chart'),S.hist,S.base);agents();
-  $('pos').innerHTML=S.pos.map((p,i)=>{const l=live(p),g=gain(p,l,Date.now(),S.set.fee);return`<div class="it"><div class="row"><b>${esc(nm(p.c))} ${side(p.d)}</b><b class="${cls(g)}">${sgn(g)}</b></div><p class="mut">Einstieg ${price(p.entry)}, jetzt ${price(l)}. Stop ${price(p.stop)}, Ziel ${price(p.target)}. Volumen ${usd(p.qty*p.entry)}, Hebel bis ${p.lev}-fach.</p><button data-x="${i}">Jetzt schließen</button></div>`}).join('')||'<p class="mut">Keine. Neue Trades gibt es nur direkt nach dem Ende einer Kerze, also alle 15 Minuten oder jede Stunde, und nur bei einem Signal.</p>';
-  $('coins').innerHTML=MK.filter(m=>mk[m.c]||!dead[m.c]).map(({c,n})=>{const m=mk[c];if(!m)return`<div><b>${n}</b><p class="mut">noch keine Daten</p></div>`;
-    const k=m.k.slice(-48).map(x=>x.c),lo=Math.min(...k),hi=Math.max(...k),d=k[k.length-1]/k[0]-1;
-    return`<div><div class="row"><b>${n}</b><span class="${cls(d)}">${pct(d)}</span></div><span class="mut">${price(m.last)}</span><svg viewBox="0 0 100 40" preserveAspectRatio="none"><polyline fill="none" vector-effect="non-scaling-stroke" stroke-width="2" stroke="${d>=0?'#7fe0b8':'#ff8fa3'}" points="${k.map((v,i)=>(i/(k.length-1)*100).toFixed(1)+','+(37-(v-lo)/((hi-lo)||1)*34).toFixed(1)).join(' ')}"/></svg><span class="mut">${m.s?'Signal: '+side(m.s):m.note}</span></div>`}).join('');
-  const w=S.trades.filter(t=>t.g>0).length;
-  $('trades').innerHTML=S.trades.length?`<p>${w} von ${S.trades.length} mit Gewinn</p>`+S.trades.slice(0,30).map(t=>`<div class="it row"><span><b>${esc(nm(t.c))} ${side(t.d)}</b> <span class="mut">${esc(t.why)}, ${when(t.t)}</span></span><b class="${cls(t.g)}">${sgn(t.g)}</b></div>`).join(''):'<p class="mut">Noch keine.</p>';
-  $('log').innerHTML=S.log.slice(0,20).map(l=>`<div>${when(l.t)} ${esc(l.m)}</div>`).join('')||'Leer';
-  if(!stored)$('hint').textContent='Dieser Browser speichert den Stand nicht dauerhaft. Nutze „Sicherung speichern“, bevor du schließt.';
-}
-$('pos').onclick=e=>{const i=e.target.dataset?.x;if(i==null)return;const p=S.pos[i];if(!p)return;if(!on||!last(p.c)){msg('Zum Schließen erst den Spielgeld-Handel starten, damit ein aktueller Kurs da ist.');return}if(busy){msg('Prüfung läuft gerade, bitte gleich noch einmal tippen.');return}msg('');close(p,last(p.c)*(1-p.d*SLIP),'von Hand',Date.now());persist();draw()};
-const fill=()=>{for(const k in DEF)$('s-'+k).value=S.set[k]};
-for(const k in DEF)$('s-'+k).onchange=e=>{const el=e.target;if(el.tagName==='SELECT'){S.set[k]=el.value;S.seen={}}else{const v=+el.value;if(!el.checkValidity()||!el.value){el.value=S.set[k];return}S.set[k]=v}persist()};
-$('save').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.download='Marktwache-Sicherung.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
-const off=()=>{if(on)$('go').click()};
-$('load').onclick=()=>$('file').click();
-$('file').onchange=async e=>{try{const x=JSON.parse(await e.target.files[0].text());if(x.v!==2||!Array.isArray(x.pos)||!Array.isArray(x.trades)||!isFinite(x.bal))throw 0;off();S=x;persist();fill();draw();msg('')}catch(_){msg('Diese Datei ist keine gültige Sicherung dieser Version.')}e.target.value=''};
-let sure=0;$('reset').onclick=()=>{if(Date.now()-sure>4000){sure=Date.now();$('reset').textContent='Wirklich? Nochmal tippen';setTimeout(()=>$('reset').textContent='Alles zurücksetzen',4000);return}sure=0;off();S=fresh(S.set);mk={};persist();draw();$('reset').textContent='Alles zurücksetzen'};
-// ---- Meldungen vom Radar (läuft getrennt, auch wenn die App zu ist)
-const dataUrl=f=>{const h=location.hostname;if(!h.endsWith('.github.io'))return'';return'https://raw.githubusercontent.com/'+h.split('.')[0]+'/'+location.pathname.split('/')[1]+'/daten/'+f};
-async function news(){const u=dataUrl('meldungen.json');if(!u||document.hidden)return;
-  try{const d=await get(u,{t:Math.floor(Date.now()/6e4)}),all=d.meldungen||[],L=all.filter(m=>m.sym);
-    const bad=Object.entries(d.status||{}).filter(([,v])=>!/gelesen/.test(v)).map(([k,v])=>k+' '+v);
-    $('newsinfo').textContent='Stand '+when(d.stand*1000)+'. '+(Date.now()/1000-d.stand>7200?'Der Radar ist seit über 2 Stunden nicht gelaufen. ':'')+(bad.length?'Probleme: '+bad.join(', ')+'.':'Alle Quellen lesbar.');
-    const g={};for(const m of L)if(m.d1x!=null)(g[m.name]??=[]).push(m.d1x);
-    $('stats').innerHTML=Object.keys(g).length?'<p><b>Was ein Kauf nach der Meldung gebracht hätte</b></p><p class="mut">Nach 1 Tag, verglichen mit dem Gesamtmarkt, ohne Kosten. Unter 30 Fällen ist das Zufall.</p>'+Object.entries(g).sort((x,y)=>y[1].length-x[1].length).map(([n,a])=>{const v=a.reduce((s,x)=>s+x)/a.length;return`<div class="row"><span>${esc(n)} <span class="mut">${a.length===1?"1 Fall":a.length+" Fälle"}</span></span><b class="${cls(v)}">${pct(v)}</b></div>`}).join(''):'';
-    $('news').innerHTML=L.slice(0,20).map(m=>`<div class="it"><div class="row"><b>${esc(m.sym)} ${esc(m.name)}</b><span class="mut">${when(m.pub*1000)}</span></div><p>${/^https?:/.test(m.link)?`<a href="${esc(m.link)}" target="_blank" rel="noopener">${esc(m.titel)}</a>`:esc(m.titel)}</p><p class="mut">${[['schon gelaufen',m.schon],['nach 1 Stunde',m.h1],['nach 1 Tag',m.d1],['nach 5 Tagen',m.d5]].filter(x=>x[1]!=null).map(([t,v])=>t+' '+pct(v)).join(', ')||'noch kein Kursvergleich'}</p></div>`).join('')||'<p class="mut">Noch keine passende Meldung.</p>'}
-  catch(e){$('newsinfo').textContent='Meldungen nicht abrufbar ('+e.message+').'}}
-// ---- Überblick aus Tageskursen (rechnet der Radar alle 6 Stunden)
-let sig=null,filt='Alle';
-const eur=(x,w)=>nf(x,x>=1000?0:x>=1?2:4)+' '+({USD:'$',EUR:'€'}[w]||w), ganz=x=>nf(x*100,0)+' %';
-function drawSig(){if(!sig)return;const kinds=['Alle',...new Set(sig.m.map(m=>m.art))],good=sig.m.filter(m=>m.ok).length;
-  $('sigsum').innerHTML=`Sortiert danach, wie oft man nach 1 Jahr Halten im Plus lag. <b>Vorsicht bei den Signalen:</b> Nur in ${good} von ${sig.m.length} Märkten waren sie in beiden Zeithälften eine Hilfe. Das kann Zufall sein. Stand ${when(sig.stand*1000)}.`;
-  $('sigf').innerHTML=kinds.map(k=>`<button data-k="${esc(k)}" class="${k===filt?'on':''}">${esc({ETF:'Breite Märkte',Aktie:'Aktien',Rohstoff:'Rohstoffe'}[k]||k)}</button>`).join('');
-  $('sig').innerHTML=sig.m.filter(m=>filt==='Alle'||m.art===filt).sort((a,b)=>b.j1-a.j1).map(m=>{const c=m.c,lo=Math.min(...c),hi=Math.max(...c),d=c[c.length-1]/c[0]-1,k=m.sig==='Kaufen'?'up':m.sig==='Verkaufen'?'down':'';
-    return`<div><div class="row"><b>${esc(m.n)}</b><span>${esc(eur(m.p,m.w))}</span></div>
-    <div class="g"><svg viewBox="0 0 100 92" preserveAspectRatio="none" role="img" aria-label="Kurs der letzten 6 Monate"><polyline fill="none" vector-effect="non-scaling-stroke" stroke-width="2" stroke="${d>=0?'#7fe0b8':'#ff8fa3'}" points="${c.map((v,i)=>(i/(c.length-1)*100).toFixed(1)+','+(88-(v-lo)/((hi-lo)||1)*50).toFixed(1)).join(' ')}"/></svg><b class="${k}">${esc(m.sig)}</b></div>
-    <p class="mut">Signal seit ${new Date(m.seit*1000).toLocaleDateString('de-DE')}, ${m.ok?'in beiden Zeithälften hilfreich':'<b>nicht bewährt</b>'}. Pro Jahr ${pct(m.regel)} mit Signalen, ${pct(m.halten)} mit Liegenlassen.</p>
-    <p>1 Jahr halten: <b>${ganz(m.j1)}</b> der Fälle im Plus. Tiefster Absturz <b class="down">−${ganz(m.halten_dd)}</b>.</p></div>`}).join('')}
-$('sigf').onclick=e=>{const k=e.target.dataset?.k;if(k){filt=k;drawSig()}};
-async function loadSig(){const u=dataUrl('signale.json');if(!u){$('sigsum').textContent='Der Überblick erscheint nur in der App unter github.io.';return}
-  try{sig=await get(u,{t:Math.floor(Date.now()/6e5)});drawSig()}catch(e){if(!sig)$('sigsum').textContent='Überblick nicht abrufbar ('+e.message+').'}}
-loadSig();setInterval(loadSig,36e5);
-news();setInterval(news,3e5);document.addEventListener('visibilitychange',news);
-const ro=new ResizeObserver(()=>line($('chart'),S.hist,S.base));ro.observe($('chart'));
-fill();draw();
+function detail(){const m=by(cur);if(!m)return;const p=D.pos[cur];
+  $('d-n').textContent=m.n;$('d-p').innerHTML=px(m.p,m.w)+` <span class="${cls(m.d)}" style="font-size:16px">${pct(m.d)} heute</span>`;$('d-s').innerHTML=pill(m.sig);
+  $('d-t').textContent=(open(m)?'Kurs von ':'Börse zu, letzter Kurs ')+when(m.t)+`. Woche ${pct(m.wk)}, Monat ${pct(m.mo)}.`;
+  const W=$('d-c').clientWidth||340,c=m.c,lo=Math.min(...c,m.lo),hi=Math.max(...c,m.hi),y=v=>138-(v-lo)/((hi-lo)||1)*126,x=i=>i/(c.length-1)*W*.76,e=x(c.length-1),q=y(m.p);
+  $('d-c').innerHTML=`<path d="M${e} ${q}L${W} ${y(m.hi)}V${y(m.lo)}Z" fill="#8f7aa8" opacity=".4"/><polyline fill="none" stroke="#fff" stroke-width="2.2" points="${c.map((v,i)=>x(i).toFixed(1)+','+y(v).toFixed(1)).join(' ')}"/><circle cx="${e}" cy="${q}" r="4.5" fill="#ff8fa3"/><text x="0" y="149" font-size="13" fill="#c3b2ce">letzte 30 ${m.art==='Krypto'?'Tage':'Börsentage'}</text><text x="${W}" y="149" text-anchor="end" font-size="13" fill="#c3b2ce">1 Woche</text>`;
+  $('d-o').innerHTML=`Bei üblicher Schwankung meist zwischen <b>${px(m.lo,m.w)}</b> und <b>${px(m.hi,m.w)}</b>. Überraschende Ereignisse können das sprengen.`;
+  $('d-w').innerHTML=m.warum.map(([v,t])=>`<div class="row"><span>${esc(t)}</span><b class="${v>0?'up':v<0?'down':'mut'}">${v>0?'+1':v<0?'−1':'0'}</b></div>`).join('')+`<div class="row"><b>Summe</b><b>${m.pkt>0?'+':m.pkt<0?'−':''}${Math.abs(m.pkt)}</b></div>`;
+  $('d-h').textContent=(p?`Du hältst ${eur(val(cur))}, eingesetzt waren ${eur(p.cost)}. `:'')+`Frei: ${eur(D.cash)}. Kosten je Kauf und Verkauf 0,25 %.`;$('b-v').disabled=!p;$('b-k').disabled=D.cash<1;
+  const h=m.news.map(n=>item(n)).join('')||'<p class="mut">Keine passenden Nachrichten in den letzten 3 Tagen.</p>';if($('d-news').innerHTML!==h)$('d-news').innerHTML=h}
+const show=s=>{cur=s;$('d-m').textContent='';$('amt').value=Math.max(0,Math.min(100,Math.floor(D.cash)));if(!$('dlg').open)$('dlg').showModal();$('dlg').scrollTop=0;detail()};
+for(const i of ['grid','hold'])$(i).onclick=e=>{const b=e.target.closest('[data-s]');if(b)show(b.dataset.s)};
+$('d-x').onclick=()=>$('dlg').close();$('dlg').onclick=e=>{if(e.target===$('dlg'))$('dlg').close()};
+$('b-k').onclick=()=>{const m=by(cur),a=+$('amt').value;if(!(a>=1)||a>D.cash+.001){$('d-m').textContent='Bitte einen Betrag zwischen 1 € und '+eur(D.cash)+' eingeben.';return}
+  const p=D.pos[cur]??={q:0,cost:0};p.q+=a*(1-FEE)/toEur(m);p.cost+=a;D.cash=Math.max(0,D.cash-a);D.tr.unshift({a:'Kauf',n:m.n,t:Date.now()/1000,e:a,sig:m.sig});D.tr.length=Math.min(D.tr.length,200);save();draw();$('d-m').textContent='Gekauft für '+eur(a)+(open(m)?'.':', zum letzten Kurs, weil die Börse zu ist.')};
+$('b-v').onclick=()=>{const m=by(cur),p=D.pos[cur];if(!p)return;const v=val(cur);D.cash+=v;delete D.pos[cur];D.tr.unshift({a:'Verkauf',n:m.n,t:Date.now()/1000,e:v,g:v-p.cost,sig:m.sig});save();draw();$('d-m').textContent='Verkauft für '+eur(v)+'.'};
+$('chips').onclick=e=>{const k=e.target.dataset?.k;if(k){filt=k;draw()}};
+$('nav').onclick=e=>{const v=e.target.dataset?.v;if(!v)return;for(const b of $('nav').children)b.className=b.dataset.v===v?'on':'';for(const s of 'mdni')$('v-'+s).hidden=s!==v;scrollTo(0,0)};
+let sure=0;$('reset').onclick=()=>{if(Date.now()-sure>4000){sure=Date.now();$('reset').textContent='Wirklich? Nochmal tippen';setTimeout(()=>$('reset').textContent='Depot auf 1.000 € zurücksetzen',4000);return}sure=0;D=fresh();save();draw()};
+load();setInterval(()=>{if(!document.hidden)load()},12e4);setInterval(live,15e3);document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});
 }
 </script></body></html>

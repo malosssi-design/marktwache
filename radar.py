@@ -22,7 +22,7 @@ MAX_AGE, PER_RUN, PER_DAY, KEEP = 3 * 3600, 4, 12, 600
 
 # Werbung von Kanzleien, Marktstudien usw.
 JUNK = re.compile(r"shareholder (alert|rights|investigation|notice)|investor alert|law firm|class action|investigat|"
-                  r"halper sadeh|monteverde|ademi|market (size|report|to reach)|price (prediction|analysis)|webinar", re.I)
+                  r"halper sadeh|monteverde|ademi|market (size|report|to reach|forecast)|industry report|savings account|\$[\d,]+ (in|portfolio|investment)|forecast to grow|price (prediction|analysis)|webinar", re.I)
 # Reihenfolge zählt: der erste Treffer gewinnt
 RULES = [
     ("ziel", "Wird übernommen", r"\bto be acquired\b|\bbe acquired by\b|\bagree[sd]? to be (acquired|taken private)|\btakeover (bid|offer) for\b|\bto be taken private\b"),
