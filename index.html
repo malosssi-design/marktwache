@@ -20,6 +20,7 @@ dialog{border:0;padding:16px;background:var(--bg);color:var(--ink);width:min(560
 #d-c{width:100%;height:210px;display:block;margin:6px 0}.seg{display:flex;gap:6px;margin:8px 0}.seg button{flex:1;padding:4px;min-height:44px}.seg .on{background:var(--acc);color:var(--on);font-weight:600}.f{display:grid;grid-template-columns:1fr 1fr;gap:8px}.f label{font-size:14px;color:var(--mut)}.f input,.f select{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:8px 10px}.buy{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.buy input{grid-column:1/-1;font-size:18px}.buy button{font-weight:600}.buy .k{background:var(--up);color:var(--on)}.buy .v{background:var(--down);color:var(--on)}button:disabled{opacity:.4}
 .box{background:var(--pan);border-radius:12px;padding:10px 12px;margin:10px 0}
 @media(min-width:800px){dialog{margin:auto;border-radius:18px;width:min(760px,94vw)}.grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}.t{font-size:14px}nav{justify-content:center}nav button{max-width:180px}#d-c{height:260px}}
+.out{display:grid;grid-template-columns:1fr 1fr;gap:8px}.out .box{margin:4px 0;background:var(--bg);border:2px solid}.out .w{border-color:var(--up)}.out .l{border-color:var(--down)}.out span,.out b,.out small{display:block}.out span{font-size:14px}.out b{font-size:24px;line-height:1.3}.out .w b{color:var(--up)}.out .l b{color:var(--down)}.out small{font-size:13px;color:var(--mut)}
 </style></head><body>
 <header><h1>Marktwache</h1><span class="mut" id="cash"></span></header>
 <main>
@@ -47,13 +48,13 @@ dialog{border:0;padding:16px;background:var(--bg);color:var(--ink);width:min(560
 </main>
 <nav id="nav"><button data-v="m" class="on">Märkte</button><button data-v="d">Depot</button><button data-v="n">Meldungen</button><button data-v="i">Info</button></nav>
 <dialog id="dlg" aria-labelledby="d-n"><div class="row"><h2 id="d-n" style="margin:0;font-size:21px"></h2><button id="d-x">Schließen</button></div>
-<div class="row"><span id="d-p" style="font-size:26px"></span><span id="d-s"></span></div><p class="mut" id="d-t"></p><div class="seg" id="d-iv"></div><svg id="d-c" role="img" aria-label="Kerzenchart"></svg><p class="mut" id="d-src"></p>
+<div class="row"><span id="d-p" style="font-size:26px"></span><span id="d-s"></span></div><p class="mut" id="d-t"></p><div class="seg" id="d-iv"></div><svg id="d-c" role="img" aria-label="Kerzenchart"></svg><p class="mut" id="d-zone"></p><p class="mut" id="d-src"></p>
 <div class="box"><b>Kerzenmuster</b><div id="d-pat"></div></div>
 <div class="box"><b>Position eröffnen (Spielgeld)</b>
 <div class="seg" id="d-dir"><button data-d="1" class="on">Long: steigt</button><button data-d="-1">Short: fällt</button></div>
 <div class="f"><label>Einsatz in €<input id="amt" type="number" inputmode="decimal" min="1" step="any"></label><label>Hebel<select id="lev"></select></label>
 <label>Stop bei Verlust in % vom Kurs<input id="sl" type="number" inputmode="decimal" min="0.1" step="any" placeholder="ohne"></label><label>Ziel bei Gewinn in % vom Kurs<input id="tp" type="number" inputmode="decimal" min="0.1" step="any" placeholder="ohne"></label></div>
-<div id="d-rec"></div><div id="d-calc"></div><button id="b-k" style="width:100%;margin-top:8px;background:var(--acc);color:var(--on);font-weight:600">Eröffnen</button><p id="d-m" role="status"></p></div>
+<div id="d-rec"></div><div id="d-calc"></div><div id="d-out"></div><button id="b-k" style="width:100%;margin-top:8px;background:var(--acc);color:var(--on);font-weight:600">Eröffnen</button><p id="d-m" role="status"></p></div>
 <div id="d-pos"></div>
 <div class="box"><b>Ausblick 1 Woche</b><p id="d-o"></p></div><div class="box"><b>Warum dieses Signal?</b><div id="d-w"></div><p class="mut" id="d-q"></p></div>
 <b>Nachrichten</b><div id="d-news"></div></dialog>
@@ -132,14 +133,25 @@ function advise(){const m=by(cur),x=m&&noise(m,kf);rec=null;if(!x)return;const c
   for(const k of ['sl','tp','amt'])if(!own[k])$(k).value=k==='amt'&&D.cash<1?0:rec[k]}
 const recTxt=m=>{if(!rec)return'<p class="mut">Für einen Stop-Vorschlag fehlen gerade Kerzen.</p>';const w={'5m':'40 Minuten','15m':'2 Stunden','1h':'8 Stunden','1T':'8 Tage'}[iv];
   return`<p><b>Vorschlag:</b> Stop ${nf(rec.sl,2)}&nbsp;%, Ziel ${nf(rec.tp,2)}&nbsp;%, Einsatz ${eur(rec.amt)}.</p><p class="mut">Berechnet für etwa ${w} Haltedauer. Diesen Stop hätte normales Schwanken zuletzt nur in etwa 1 von 5 Fällen erreicht. Der Einsatz ist so gewählt, dass du am Stop höchstens etwa 1&nbsp;% vom Depot verlierst und nie mehr als 30&nbsp;% in einem Trade steckt.</p>${rec.tight?'<p class="down">Für diesen Stop ist der Hebel zu hoch. Die Zwangsschließung käme fast gleichzeitig oder vorher.</p>':''}${Object.values(own).some(Boolean)?'<button id="b-rec">Vorschlag wieder übernehmen</button>':''}`};
+// Was nach Kosten übrig bleibt, wenn Ziel oder Stop erreicht wird (ohne Übernachtkosten)
+const plan=m=>{const c=cond(m),a=+$('amt').value||0,L=+$('lev').value||1,sl=+$('sl').value,tp=+$('tp').value,x=calc(m,dir,a,L),p={d:dir,q:x.q,e:x.e,fx:fx(m),mar:a,lev:1,spr:c.spr,nt:0,t:Date.now()};
+  let s=sl>0?m.p*(1-dir*sl/100):0;const forced=x.liq&&(!s||dir*s<=dir*x.liq);if(forced)s=x.liq;const t=tp>0&&!(dir<0&&tp>=100)?m.p*(1+dir*tp/100):0;
+  return{e:x.e,s,t,a,L,forced,loss:s?plAt(p,s):null,win:t?plAt(p,t):null,d:dir}};
+const posPlan=p=>{const s=p.sl||p.liq;return{e:p.e,s,t:p.tp,loss:s?plAt(p,s):null,win:p.tp?plAt(p,p.tp):null,d:p.d,pos:true}};
+const short=x=>(x<0?'−':'+')+nf(Math.abs(x),Math.abs(x)>=100?0:2)+' €';
+function outcome(m){const o=plan(m),el=$('d-out');let t='';
+  if(o.a>0){const b=(k,v,x,c)=>`<div class="box ${c}"><span>${k}</span><b>${v==null?'–':short(v)}</b><small>${v==null?x:pct(v/o.a)+' vom Einsatz'}</small></div>`;
+    t=`<div class="out">${b('Gewinn am Ziel',o.win,'kein Ziel gesetzt','w')}${b(o.forced?'Verlust bei Zwangsschließung':'Verlust am Stop',o.loss,'kein Stop gesetzt','l')}</div><p class="mut">${o.L>1?'Mit '+o.L+'-fachem Hebel':'Ohne Hebel'}, Kosten für die Spanne abgezogen.${o.win>0&&o.loss<0?` Damit sich das auf Dauer trägt, müsste das Ziel in mindestens <b>${nf(o.loss/(o.loss-o.win)*100,0)}&nbsp;%</b> der Fälle vor dem Stop erreicht werden.`:o.win!=null&&o.win<=0?' <b class="down">Das Ziel ist so nah, dass die Kosten den Gewinn auffressen.</b>':''}</p>`}
+  if(el.innerHTML!==t)el.innerHTML=t}
 function paint(){const m=by(cur),k=kl,W=$('d-c').clientWidth||340,H=$('d-c').clientHeight||210;
   $('d-iv').innerHTML=(bin(m)?['5m','15m','1h','1T']:['1T']).map(x=>`<button data-i="${x}" class="${x===iv?'on':''}">${{'5m':'5 Min','15m':'15 Min','1h':'1 Std','1T':'1 Tag'}[x]}</button>`).join('');
   $('d-src').textContent=bin(m)?(isC(m)?'Live von Binance.':'Live vom Binance-Terminmarkt.'):'Nur Tageskerzen, Kurs verspätet. Nicht für Daytrading geeignet.';
   if(!k||!k.length){$('d-c').innerHTML='';$('d-pat').innerHTML='<p class="mut">Kerzen gerade nicht abrufbar.</p>';return}
-  const ps=D.pos.filter(p=>p.s===cur),L=ps.flatMap(p=>[[p.e,'Einstieg','var(--acc)'],[p.sl,'Stop','var(--down)'],[p.tp,'Ziel','var(--up)']]).filter(x=>x[0]);
-  let lo=Math.min(...k.map(x=>x[2])),hi=Math.max(...k.map(x=>x[1]));const pad=(hi-lo)||1;for(const[v]of L)if(v>lo-pad&&v<hi+pad){lo=Math.min(lo,v);hi=Math.max(hi,v)}
-  const y=v=>12+(hi-v)/((hi-lo)||1)*(H-28),w=(W-62)/k.length;
-  $('d-c').innerHTML=k.map(([o,h,l,c],j)=>{const x=j*w+w/2,u=c>=o?'var(--up)':'var(--down)';return`<path d="M${x} ${y(h)}V${y(l)}" style="stroke:${u}"/><rect x="${x-w*.36}" y="${y(Math.max(o,c))}" width="${w*.72}" height="${Math.max(1,Math.abs(y(o)-y(c)))}" style="fill:${u}"/>`}).join('')
+  const ps=D.pos.filter(p=>p.s===cur),Z=ps.length&&!Object.values(own).some(Boolean)?posPlan(ps[0]):open(m)?plan(m):null,L=Z?[[Z.e,'Einstieg','var(--acc)'],[Z.s,Z.forced?'Zwangsschluss':'Stop','var(--down)'],[Z.t,'Ziel','var(--up)']].filter(x=>x[0]):[];
+  $('d-zone').textContent=!Z?'':(Z.pos?'Fenster: deine offene Position.':'Fenster: der geplante Trade.')+' Grün ist der Bereich bis zum Ziel, Rot der bis zum Stop.';
+  let lo=Math.min(...k.map(x=>x[2])),hi=Math.max(...k.map(x=>x[1]));const pad=((hi-lo)||1)*2.5;for(const[v]of L)if(v>lo-pad&&v<hi+pad){lo=Math.min(lo,v);hi=Math.max(hi,v)}
+  const y=v=>12+(hi-v)/((hi-lo)||1)*(H-28),R=W-62,CW=R*.75,w=CW/k.length,cl=v=>Math.max(4,Math.min(H-8,y(v))),zone=(v,g,c)=>{if(!v)return'';const a=cl(Z.e),b=cl(v),t=Math.min(a,b),hh=Math.max(2,Math.abs(a-b));return`<rect x="0" y="${t}" width="${CW}" height="${hh}" opacity=".1" style="fill:${c}"/><rect x="${CW}" y="${t}" width="${R-CW}" height="${hh}" opacity=".38" style="fill:${c}"/>`+(g==null?'':`<text x="${(CW+R)/2}" y="${Math.max(14,Math.min(H-6,hh>=18?t+hh/2+5:b<a?t-5:t+hh+14))}" text-anchor="middle" font-size="14" font-weight="700" style="fill:var(--ink)">${short(g)}</text>`)};
+  $('d-c').innerHTML=(Z?zone(Z.t,Z.win,'var(--up)')+zone(Z.s,Z.loss,'var(--down)'):'')+k.map(([o,h,l,c],j)=>{const x=j*w+w/2,u=c>=o?'var(--up)':'var(--down)';return`<path d="M${x} ${y(h)}V${y(l)}" style="stroke:${u}"/><rect x="${x-w*.36}" y="${y(Math.max(o,c))}" width="${w*.72}" height="${Math.max(1,Math.abs(y(o)-y(c)))}" style="fill:${u}"/>`}).join('')
     +L.filter(x=>x[0]>=lo&&x[0]<=hi).map(([v,t,c])=>`<path d="M0 ${y(v)}H${W-62}" stroke-dasharray="4 4" style="stroke:${c}"/><text x="2" y="${y(v)-3}" font-size="13" style="fill:${c}">${t}</text>`).join('')
     +[hi,(hi+lo)/2,lo].map(v=>`<text x="${W}" y="${y(v)+4}" text-anchor="end" font-size="13" style="fill:var(--mut)">${nf(v,v>=1000?0:v>=10?2:4)}</text>`).join('');
   const a=pats(k.slice(0,bin(m)?-1:undefined)),t=T[iv==='1T'?(isC(m)?'1Tk':'1T'):iv];
@@ -165,7 +177,7 @@ function draw(){if(!mk)return;
   if(!ok)msg('Dieser Browser speichert dein Depot nicht. Öffne die App in Chrome.');
   if(cur&&$('dlg').open)detail()}
 const item=(n,who)=>`<div class="it"><span class="mut">${who?esc(who)+', ':''}${when(n.t)} ${n.s>0?'<b class="up">eher gut</b>':n.s<0?'<b class="down">eher schlecht</b>':''}</span><br>${link(n.l,n.x)}</div>`;
-const card=p=>{const m=by(p.s),g=pl(p),w=m?.w||'USD',f=fin(p);return`<div class="box"><div class="row"><b>${esc(p.n)} ${p.d<0?'Short':'Long'} ${p.lev}-fach</b><b class="${cls(g)}">${g>=0?'+':''}${eur(g)}</b></div><p class="mut">Einsatz ${eur(p.mar)} (${pct(g/p.mar)}), Volumen ${eur(p.mar*p.lev)}<br>Einstieg ${px(p.e,w)}, jetzt ${px(p.last??p.e,w)}${p.sl?`<br>Stop ${px(p.sl,w)}`:''}${p.tp?`${p.sl?', ':'<br>'}Ziel ${px(p.tp,w)}`:''}${p.liq?`<br>Zwangsschließung bei ${px(p.liq,w)}`:''}${f>.004?`<br>Übernachtkosten ${eur(f)}`:''}</p><button data-c="${esc(p.id)}">Schließen</button>${p.sl?'':` <button data-n="${esc(p.id)}">Stop nachtragen</button>`}</div>`};
+const card=p=>{const m=by(p.s),g=pl(p),w=m?.w||'USD',f=fin(p);return`<div class="box"><div class="row"><b>${esc(p.n)} ${p.d<0?'Short':'Long'} ${p.lev}-fach</b><b class="${cls(g)}">${g>=0?'+':''}${eur(g)}</b></div><p class="mut">Einsatz ${eur(p.mar)} (${pct(g/p.mar)}), Volumen ${eur(p.mar*p.lev)}<br>Einstieg ${px(p.e,w)}, jetzt ${px(p.last??p.e,w)}${p.sl?`<br>Stop ${px(p.sl,w)}`:''}${p.tp?`${p.sl?', ':'<br>'}Ziel ${px(p.tp,w)}`:''}${p.liq?`<br>Zwangsschließung bei ${px(p.liq,w)}`:''}${f>.004?`<br>Übernachtkosten ${eur(f)}`:''}${(o=>(o.win==null?'':`<br>Am Ziel <b class="up">${short(o.win)}</b>`)+(o.loss==null?'':`<br>${p.sl?'Am Stop':'Bei Zwangsschließung'} <b class="${cls(o.loss)}">${short(o.loss)}</b>`))(posPlan(p))}</p><button data-c="${esc(p.id)}">Schließen</button>${p.sl?'':` <button data-n="${esc(p.id)}">Stop nachtragen</button>`}</div>`};
 
 function detail(){const m=by(cur);if(!m)return;const c=cond(m),o=open(m);
   $('d-n').textContent=m.n;$('d-p').innerHTML=px(m.p,m.w)+` <span class="${cls(m.d)}" style="font-size:16px">${pct(m.d)} heute</span>`;$('d-s').innerHTML=pill(m.sig);
@@ -174,7 +186,7 @@ function detail(){const m=by(cur);if(!m)return;const c=cond(m),o=open(m);
   $('d-w').innerHTML=m.warum.map(([v,t])=>`<div class="row"><span>${esc(t)}</span><b class="${v>0?'up':v<0?'down':'mut'}">${v>0?'+1':v<0?'−1':'0'}</b></div>`).join('');
   const t=T[isC(m)?'1Tk':'1T'][m.sig];$('d-q').textContent=t?`Trefferquote im Test: ${t[0]} %. Ohne Signal wären es ${t[1]} % gewesen. ${Math.abs(t[0]-t[1])<=2?'Das Signal bringt also praktisch nichts.':'Der Unterschied war über die Jahre nicht verlässlich.'}`:'Abwarten: Die Lage ist nicht eindeutig.';
   const a=+$('amt').value,L=+$('lev').value||1,x=calc(m,dir,a||0,L),sl=+$('sl').value,vol=(a||0)*L;
-  const R=o?recTxt(m):'';if($('d-rec').innerHTML!==R)$('d-rec').innerHTML=R;$('d-calc').innerHTML=!o?'<p class="down">Die Börse ist zu. Handeln geht erst wieder, wenn sie öffnet.</p>':`<p class="mut">Volumen ${eur(vol)}. Die Spanne kostet sofort etwa ${eur(vol*c.spr)}${L>1||dir<0?`, jede Nacht etwa ${eur(vol*c.nt)}`:''}.${x.liq?` Zwangsschließung bei ${px(x.liq,m.w)}, also ${pct(x.liq/m.p-1)}.`:''}</p>`+(sl>0?`<p>Am Stop verlierst du etwa <b class="down">${eur(Math.min(a,vol*(sl/100+c.spr)))}</b>, das sind ${nf(Math.min(a,vol*(sl/100+c.spr))/sum()*100,1)}&nbsp;% vom Depot.</p>`:L>1?'<p class="down">Ohne Stop kannst du bei Hebel schnell die Hälfte des Einsatzes oder mehr verlieren.</p>':'');
+  const R=o?recTxt(m):'';if($('d-rec').innerHTML!==R)$('d-rec').innerHTML=R;$('d-calc').innerHTML=!o?'<p class="down">Die Börse ist zu. Handeln geht erst wieder, wenn sie öffnet.</p>':`<p class="mut">Volumen ${eur(vol)}. Die Spanne kostet sofort etwa ${eur(vol*c.spr)}${L>1||dir<0?`, jede Nacht etwa ${eur(vol*c.nt)}`:''}.${x.liq?` Zwangsschließung bei ${px(x.liq,m.w)}, also ${pct(x.liq/m.p-1)}.`:''}</p>`+(!(sl>0)&&L>1?'<p class="down">Ohne Stop kannst du bei Hebel schnell die Hälfte des Einsatzes oder mehr verlieren.</p>':'');if(o)outcome(m);else $('d-out').innerHTML='';
   $('b-k').disabled=!o||D.cash<1;$('b-k').textContent=dir>0?'Long eröffnen':'Short eröffnen';
   $('d-pos').innerHTML=D.pos.filter(p=>p.s===cur).map(card).join('');
   const h=m.news.map(n=>item(n)).join('')||'<p class="mut">Keine passenden Nachrichten in den letzten 3 Tagen.</p>';if($('d-news').dataset.k!==cur+m.news.length){$('d-news').dataset.k=cur+m.news.length;$('d-news').innerHTML=h}}
@@ -189,9 +201,9 @@ const closeP=e=>{if(e.target.dataset?.n)return addStop(e.target.dataset.n);const
 $('hold').onclick=closeP;$('d-pos').onclick=closeP;
 $('d-x').onclick=()=>$('dlg').close();$('dlg').onclick=e=>{if(e.target===$('dlg'))$('dlg').close()};
 $('d-iv').onclick=e=>{const i=e.target.dataset?.i;if(i){iv=i;candles()}};
-$('d-dir').onclick=e=>{const d=+e.target.dataset?.d;if(d){dir=d;for(const b of $('d-dir').children)b.className=+b.dataset.d===d?'on':'';detail()}};
-for(const i of ['amt','sl','tp'])$(i).oninput=()=>{own[i]=true;detail()};$('lev').oninput=()=>{advise();detail()};
-$('d-rec').onclick=e=>{if(e.target.id==='b-rec'){own={};advise();detail()}};
+$('d-dir').onclick=e=>{const d=+e.target.dataset?.d;if(d){dir=d;for(const b of $('d-dir').children)b.className=+b.dataset.d===d?'on':'';detail();paint()}};
+for(const i of ['amt','sl','tp'])$(i).oninput=()=>{own[i]=true;detail();paint()};$('lev').oninput=()=>{advise();detail();paint()};
+$('d-rec').onclick=e=>{if(e.target.id==='b-rec'){own={};advise();detail();paint()}};
 $('b-k').onclick=()=>{const m=by(cur),a=+$('amt').value,L=+$('lev').value,sl=+$('sl').value,tp=+$('tp').value,say=t=>$('d-m').textContent=t;if(!open(m))return;
   if(!(a>=1)||a>D.cash+.001)return say('Bitte einen Einsatz zwischen 1 € und '+eur(D.cash)+' eingeben.');if(sl<0||tp<0||(sl>=100)||(dir<0&&tp>=100))return say('Stop oder Ziel passt nicht.');
   const x=calc(m,dir,a,L),c=cond(m),p={id:cur+Date.now(),s:cur,n:m.n,d:dir,lev:L,q:x.q,e:x.e,fx:fx(m),mar:a,spr:c.spr,nt:c.nt,liq:x.liq,sl:sl?m.p*(1-dir*sl/100):0,tp:tp?m.p*(1+dir*tp/100):0,t:Date.now(),chk:Math.ceil(Date.now()/6e4)*6e4};
