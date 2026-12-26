@@ -13,7 +13,7 @@ jobs:
       - run: |
           git fetch --depth 1 origin daten && git worktree add -B daten data FETCH_HEAD
           pip install -q numpy
-          python3 knn.py data/knn.json 2>&1 | tee data/knn.log
+          python3 barriere.py data/barriere.json 2>&1 | tee data/barriere.log
       - if: always()
         run: |
           cd data && git config user.name radar && git config user.email radar@users.noreply.github.com
